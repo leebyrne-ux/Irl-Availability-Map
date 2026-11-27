@@ -134,6 +134,7 @@
   .row { display: flex; align-items: center; gap: 8px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .dot.haz-ring { background: #38bdf8; border: 2px solid #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .dot.split-demo { background: linear-gradient(90deg, #38bdf8 50%, #10b981 50%); border: 1px solid #071310; }
   .dia { width: 9px; height: 9px; background: #10b981; transform: rotate(45deg); display: inline-block; }
   .dia.hz { background: #ef4444; border: 1px solid #fbbf24; }
 
@@ -175,15 +176,17 @@
   .lbl-bg { fill: rgba(7, 19, 16, 0.88); stroke: rgba(45, 92, 79, 0.75); stroke-width: 0.8px; rx: 4; ry: 4; }
   .lbl-bg.g { stroke: rgba(16, 185, 129, 0.6); }
   .lbl-bg.h { fill: rgba(69, 10, 10, 0.92); stroke: rgba(239, 68, 68, 0.8); }
+  .lbl-bg.split { stroke: rgba(56, 189, 248, 0.65); }
   .lbl { font-size: 10.5px; font-weight: 600; fill: #f8fafc; }
   .lbl.g { fill: #6ee7b7; font-weight: 700; }
   .lbl.h { fill: #fecaca; font-weight: 700; }
   .cnt { font-size: 9.5px; font-weight: 800; fill: #04101f; text-anchor: middle; dominant-baseline: central; }
+  .cnt-sm { font-size: 8.5px; font-weight: 800; fill: #04101f; text-anchor: middle; dominant-baseline: central; }
 </style>
 </head>
 <body>
 <div class="sidebar">
-  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v19.6-IE SPLIT</span></div>
+  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v19.7-IE SPLIT</span></div>
   <div class="sync-bar"><span id="sync-info">Connecting to crew board...</span><span id="last-time">--:--</span></div>
   <div class="stats">
     <div class="stat"><b id="s-units">0</b><span>Available</span></div>
@@ -236,9 +239,10 @@
     <div class="row"><span class="dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7;"></span> Night Drivers</div>
     <div class="row"><span class="dia"></span> Standard / Booked Load</div>
     <div class="row"><span class="dia hz"></span> &#9763; Haz / Uncovered Load</div>
+    <div class="row"><span class="dot split-demo"></span> Split Pin (Same Location)</div>
   </div>
 
-  <div class="zoom-hint">Scroll wheel to zoom &bull; Drag to pan &bull; Split pins auto-separate co-located fleet &amp; loads</div>
+  <div class="zoom-hint">Scroll wheel to zoom &bull; Drag to pan &bull; Click load name to open Maps</div>
   <div class="zoom-controls">
     <button type="button" class="zoom-btn" onclick="stepZoom(-0.45)" title="Zoom Out">&minus;</button>
     <span class="zoom-level" id="zoom-pct">100%</span>
@@ -404,7 +408,7 @@ function pt(lat, lon) {
   }
 })();
 
-// Pan & Pinpoint-Zoom State (keeps split-pin pixel offsets constant at every zoom level)
+// Pan & Pinpoint-Zoom State
 var zoomScale = 1, panX = 0, panY = 0, isDragging = false, dragStartX = 0, dragStartY = 0;
 
 function applyTransform() {
@@ -424,18 +428,6 @@ function applyTransform() {
     var ox = parseFloat(pinNodes[i].getAttribute("data-ox") || "0") / zoomScale;
     var oy = parseFloat(pinNodes[i].getAttribute("data-oy") || "0") / zoomScale;
     pinNodes[i].setAttribute("transform", "translate(" + (px + ox).toFixed(2) + "," + (py + oy).toFixed(2) + ") scale(" + inv + ")");
-  }
-
-  var splitBridges = document.querySelectorAll(".split-bridge");
-  for (var b = 0; b < splitBridges.length; b++) {
-    var bx = parseFloat(splitBridges[b].getAttribute("data-x"));
-    var by = parseFloat(splitBridges[b].getAttribute("data-y"));
-    var span = parseFloat(splitBridges[b].getAttribute("data-span") || "14") / zoomScale;
-    splitBridges[b].setAttribute("x1", (bx - span).toFixed(2));
-    splitBridges[b].setAttribute("y1", by.toFixed(2));
-    splitBridges[b].setAttribute("x2", (bx + span).toFixed(2));
-    splitBridges[b].setAttribute("y2", by.toFixed(2));
-    splitBridges[b].setAttribute("stroke-width", (2.0 / zoomScale).toFixed(2));
   }
 
   var connLines = document.querySelectorAll(".conn-line");
@@ -778,7 +770,7 @@ var EIRCODE_KEYS = {
 };
 
 var CACHE = {}, BUSY = {}, MISS = {}, timer = null, pushTimer = null, isTyping = false, lastSnapshot = "", chatMessages = [], loadStatuses = {};
-try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v196") || "{}"); } catch (e) {}
+try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v197") || "{}"); } catch (e) {}
 
 function miles(a, b) {
   var dLat = (b.lat - a.lat) * 0.0174533, dLon = (b.lon - a.lon) * 0.0174533;
@@ -973,7 +965,7 @@ function matchEircodeInstant(tok) {
 
 function saveCacheAndRun(q, val) {
   CACHE[q] = val;
-  try { localStorage.setItem("ie_geo_v196", JSON.stringify(CACHE)); } catch (e) {}
+  try { localStorage.setItem("ie_geo_v197", JSON.stringify(CACHE)); } catch (e) {}
   run();
 }
 
@@ -1056,7 +1048,6 @@ function parse(text, missList, pendList) {
   return out;
 }
 
-// Merge identical entries, while keeping distinct types (e.g. Standard vs Timed/Night/Haz at same hub) split cleanly
 function merge(arr, allowSplitTypes) {
   var m = {}, res = [];
   for (var i = 0; i < arr.length; i++) {
@@ -1104,62 +1095,10 @@ function run() {
   for (var i = 0; i < rawL.length; i++) if (rawL[i].trim()) lArr = lArr.concat(parse(rawL[i], miss, pend));
   var loads = merge(lArr, false);
 
-  // Build location groups to detect any co-located Fleet + Load (or multi-type Fleet) pins and split them cleanly
-  var locGroups = {};
-  for (var h0 = 0; h0 < hubs.length; h0++) {
-    var lk0 = locKey(hubs[h0].lat, hubs[h0].lon);
-    if (!locGroups[lk0]) locGroups[lk0] = { hubs: [], loads: [] };
-    locGroups[lk0].hubs.push(hubs[h0]);
-  }
-  for (var l0 = 0; l0 < loads.length; l0++) {
-    var lk1 = locKey(loads[l0].lat, loads[l0].lon);
-    if (!locGroups[lk1]) locGroups[lk1] = { hubs: [], loads: [] };
-    locGroups[lk1].loads.push(loads[l0]);
-  }
-
-  for (var lk in locGroups) {
-    var grp = locGroups[lk];
-    var totalItems = grp.hubs.length + grp.loads.length;
-    if (totalItems === 1) {
-      if (grp.hubs.length) { grp.hubs[0].ox = 0; grp.hubs[0].oy = 0; }
-      if (grp.loads.length) { grp.loads[0].ox = 0; grp.loads[0].oy = 0; }
-    } else {
-      // Split co-located pins cleanly: Fleet on left (-ox), Loads on right (+ox), stacked vertically if >2
-      var idx = 0;
-      for (var gi = 0; gi < grp.hubs.length; gi++) {
-        grp.hubs[gi].ox = -14;
-        grp.hubs[gi].oy = (grp.hubs.length > 1) ? ((gi - (grp.hubs.length - 1) / 2) * 20) : 0;
-        grp.hubs[gi].isSplit = true;
-        idx++;
-      }
-      for (var gl = 0; gl < grp.loads.length; gl++) {
-        grp.loads[gl].ox = 14;
-        grp.loads[gl].oy = (grp.loads.length > 1) ? ((gl - (grp.loads.length - 1) / 2) * 20) : 0;
-        grp.loads[gl].isSplit = true;
-      }
-    }
-  }
-
   var pins = document.getElementById("pins"), lines = document.getElementById("lines");
   var hList = document.getElementById("list-hubs"), lList = document.getElementById("list-loads");
   var ns = "http://www.w3.org/2000/svg";
   pins.innerHTML = ""; lines.innerHTML = ""; hList.innerHTML = ""; lList.innerHTML = "";
-
-  // Draw subtle split-pin bridge connector where Fleet & Load share the exact same hub
-  for (var lkBridge in locGroups) {
-    var bg = locGroups[lkBridge];
-    if (bg.hubs.length > 0 && bg.loads.length > 0) {
-      var bp = pt(bg.hubs[0].lat, bg.hubs[0].lon);
-      var bridge = document.createElementNS(ns, "line");
-      bridge.setAttribute("class", "split-bridge");
-      bridge.setAttribute("data-x", bp.x.toFixed(2));
-      bridge.setAttribute("data-y", bp.y.toFixed(2));
-      bridge.setAttribute("data-span", "14");
-      bridge.setAttribute("stroke", "#94a3b8");
-      bridge.setAttribute("stroke-opacity", "0.65");
-      lines.appendChild(bridge);
-    }
-  }
 
   var uTot = 0, lTot = 0;
   for (var a = 0; a < hubs.length; a++) uTot += hubs[a].cnt;
@@ -1168,78 +1107,18 @@ function run() {
   document.getElementById("s-hubs").textContent = hubs.length;
   document.getElementById("s-loads").textContent = lTot;
 
+  // Populate Sidebar Fleet Hubs list
   for (var h = 0; h < hubs.length; h++) {
-    (function(hub) {
-      var p = pt(hub.lat, hub.lon);
-      var r = Math.min(13.5, 7 + hub.cnt * 1.3);
-      var col = hub.night ? "#a855f7" : (hub.times.length ? "#f59e0b" : "#38bdf8");
-
-      var pg = document.createElementNS(ns, "g");
-      pg.setAttribute("class", "pin-node");
-      pg.setAttribute("data-x", p.x.toFixed(2));
-      pg.setAttribute("data-y", p.y.toFixed(2));
-      pg.setAttribute("data-ox", hub.ox || 0);
-      pg.setAttribute("data-oy", hub.oy || 0);
-      pg.setAttribute("filter", "url(#pinShadow)");
-
-      var halo = document.createElementNS(ns, "circle");
-      halo.setAttribute("cx", "0"); halo.setAttribute("cy", "0"); halo.setAttribute("r", r + 4);
-      halo.setAttribute("fill", hub.haz ? "#ef4444" : col); halo.setAttribute("opacity", hub.haz ? "0.35" : "0.24");
-      pg.appendChild(halo);
-
-      var c = document.createElementNS(ns, "circle");
-      c.setAttribute("cx", "0"); c.setAttribute("cy", "0"); c.setAttribute("r", r);
-      c.setAttribute("fill", col);
-      c.setAttribute("stroke", hub.haz ? "#ef4444" : "#071310");
-      c.setAttribute("stroke-width", hub.haz ? "2.4" : "1.8");
-      pg.appendChild(c);
-
-      var tx = document.createElementNS(ns, "text");
-      tx.setAttribute("x", "0"); tx.setAttribute("y", "0"); tx.setAttribute("class", "cnt"); tx.textContent = hub.cnt;
-      pg.appendChild(tx);
-
-      // If split on the left of a co-located load, place Fleet label cleanly to the LEFT so it never collides with the Load label on the right
-      var hazSuffix = hub.haz ? " [HAZ]" : "";
-      var timeSuffix = hub.times.length ? " (" + hub.times.join(", ") + ")" : (hub.night ? " (Night)" : "");
-      var labelStr = hub.name + hazSuffix + timeSuffix;
-      var pillW = labelStr.length * 6.2 + 10;
-      var labelLeft = (hub.ox && hub.ox < 0);
-
-      var rect = document.createElementNS(ns, "rect");
-      rect.setAttribute("x", labelLeft ? (-r - 5 - pillW) : (r + 5));
-      rect.setAttribute("y", "-8");
-      rect.setAttribute("width", pillW); rect.setAttribute("height", "16");
-      rect.setAttribute("class", hub.haz ? "lbl-bg h" : "lbl-bg");
-      pg.appendChild(rect);
-
-      var lb = document.createElementNS(ns, "text");
-      lb.setAttribute("x", labelLeft ? (-r - pillW) : (r + 10));
-      lb.setAttribute("y", "3.5");
-      lb.setAttribute("class", hub.haz ? "lbl h" : "lbl");
-      lb.textContent = labelStr;
-      pg.appendChild(lb);
-
-      pg.onmousemove = function(e) {
-        showTip(e,
-          '<strong style="color:' + (hub.haz ? "#fca5a5" : col) + ';">' + hub.name + ' &mdash; ' + hub.cnt + ' Available' + (hub.haz ? ' (&#9763; ADR/HAZ)' : '') + '</strong>' +
-          '<div style="color:#8fb3a8;margin-top:2px;">' + hub.reg + '</div>' +
-          (hub.times.length ? '<div style="color:#fbbf24;margin-top:3px;">Waves: ' + hub.times.join(", ") + '</div>' : ''),
-          hub.haz ? "#ef4444" : col
-        );
-      };
-      pg.onmouseleave = hideTip;
-
-      pins.appendChild(pg);
-
-      var card = document.createElement("div");
-      card.className = hub.haz ? "card hz" : "card";
-      var cls = hub.night ? "tag n" : (hub.times.length ? "tag t" : "tag");
-      var hazPill = hub.haz ? '<span class="tag h">&#9763; HAZ</span>' : '';
-      card.innerHTML = '<div><div class="card-title">' + hub.name + hazPill + '</div><div class="card-sub">' + (hub.times.length ? "Waves: " + hub.times.join(", ") : hub.reg) + '</div></div><span class="' + cls + '">' + hub.cnt + 'x</span>';
-      hList.appendChild(card);
-    })(hubs[h]);
+    var hub = hubs[h];
+    var card = document.createElement("div");
+    card.className = hub.haz ? "card hz" : "card";
+    var cls = hub.night ? "tag n" : (hub.times.length ? "tag t" : "tag");
+    var hazPill = hub.haz ? '<span class="tag h">&#9763; HAZ</span>' : '';
+    card.innerHTML = '<div><div class="card-title">' + escHtml(hub.name) + hazPill + '</div><div class="card-sub">' + escHtml(hub.times.length ? "Waves: " + hub.times.join(", ") : hub.reg) + '</div></div><span class="' + cls + '">' + hub.cnt + 'x</span>';
+    hList.appendChild(card);
   }
 
+  // Populate Sidebar Offered Loads list & draw distance connector lines
   document.getElementById("hdr-loads").style.display = loads.length ? "flex" : "none";
   for (var l = 0; l < loads.length; l++) {
     (function(ld) {
@@ -1262,9 +1141,10 @@ function run() {
       }
       near.sort(function(x, y) { return x.mi - y.mi; });
       near = near.slice(0, 3);
+      ld._near = near;
 
       for (var m = 0; m < near.length; m++) {
-        if (near[m].mi === 0) continue; // Co-located hub already has a split-pin bridge
+        if (near[m].mi === 0) continue;
         var hp = pt(near[m].lat, near[m].lon), ln = document.createElementNS(ns, "line");
         var baseW = m === 0 ? "2.1" : "1.1";
         ln.setAttribute("class", "conn-line");
@@ -1276,53 +1156,6 @@ function run() {
         ln.setAttribute("opacity", isNo ? "0.22" : (m === 0 ? "0.92" : "0.4"));
         lines.appendChild(ln);
       }
-
-      var lg = document.createElementNS(ns, "g");
-      lg.setAttribute("class", "pin-node");
-      lg.setAttribute("data-x", lp.x.toFixed(2));
-      lg.setAttribute("data-y", lp.y.toFixed(2));
-      lg.setAttribute("data-ox", ld.ox || 0);
-      lg.setAttribute("data-oy", ld.oy || 0);
-      lg.setAttribute("filter", "url(#pinShadow)");
-      if (isNo) lg.setAttribute("opacity", "0.65");
-
-      var sz = ld.haz ? 11 : 9.5, poly = document.createElementNS(ns, "polygon");
-      poly.setAttribute("points", "0," + (-sz) + " " + sz + ",0 0," + sz + " " + (-sz) + ",0");
-      poly.setAttribute("fill", col);
-      poly.setAttribute("stroke", isOk ? "#34d399" : (ld.haz ? "#fbbf24" : "#ffffff"));
-      poly.setAttribute("stroke-width", isOk ? "2.4" : "1.8");
-      lg.appendChild(poly);
-
-      var ltx = document.createElementNS(ns, "text");
-      ltx.setAttribute("x", "0"); ltx.setAttribute("y", "0"); ltx.setAttribute("class", "cnt");
-      if (ld.haz || isNo) ltx.setAttribute("fill", "#ffffff");
-      ltx.textContent = isNo ? "\u2715" : (isOk ? "\u2713" : ld.cnt);
-      lg.appendChild(ltx);
-
-      var prefix = isNo ? "NO COVER: " : (isOk ? "BOOKED: " : (ld.haz ? "HAZ: " : "LOAD: "));
-      var lStr = prefix + ld.name;
-      var lPillW = lStr.length * 6.4 + 10;
-      var lRect = document.createElementNS(ns, "rect");
-      lRect.setAttribute("x", sz + 5); lRect.setAttribute("y", "-8");
-      lRect.setAttribute("width", lPillW); lRect.setAttribute("height", "16");
-      lRect.setAttribute("class", (ld.haz || isNo) ? "lbl-bg h" : "lbl-bg g");
-      lg.appendChild(lRect);
-
-      var llb = document.createElementNS(ns, "text");
-      llb.setAttribute("x", sz + 10); llb.setAttribute("y", "3.5");
-      llb.setAttribute("class", (ld.haz || isNo) ? "lbl h" : "lbl g");
-      llb.textContent = lStr;
-      lg.appendChild(llb);
-
-      var nearHtml = near.length ? near.map(function(n) { return n.name + (n.haz ? " [HAZ]" : "") + " (" + n.cnt + "x, " + (n.mi === 0 ? "Same Hub" : "~" + n.mi + " mi") + ")"; }).join("<br>") : "No fleet available";
-      var statusNote = isNo ? '<div style="color:#f87171;font-weight:700;margin-top:2px;">&#10005; Marked Cannot Cover</div>'
-                     : isOk ? '<div style="color:#34d399;font-weight:700;margin-top:2px;">&#10003; Confirmed &amp; Booked</div>' : '';
-      lg.onmousemove = function(e) {
-        showTip(e, '<strong style="color:' + col + ';">' + (ld.haz ? "&#9763; HAZARDOUS LOAD" : "OFFERED LOAD") + ': ' + ld.name + ' (' + ld.cnt + 'x)</strong>' + statusNote + '<div style="color:#cbd5e1;font-size:11px;margin-top:4px;">' + nearHtml + '</div>', col);
-      };
-      lg.onmouseleave = hideTip;
-
-      pins.appendChild(lg);
 
       var card = document.createElement("div");
       card.className = "card ld" + (ld.haz && !isNo && !isOk ? " hz" : "") + (isNo ? " uncovered" : "") + (isOk ? " booked" : "");
@@ -1361,6 +1194,260 @@ function run() {
       card.appendChild(okBtn);
       lList.appendChild(card);
     })(loads[l]);
+  }
+
+  // Group hubs & loads by coordinates so any location with BOTH Fleet and Load renders as a clean two-tone Split Pin
+  var hubByCoord = {}, loadByCoord = {}, allKeys = {};
+  for (var hc = 0; hc < hubs.length; hc++) {
+    var kH = locKey(hubs[hc].lat, hubs[hc].lon);
+    if (!hubByCoord[kH]) hubByCoord[kH] = [];
+    hubByCoord[kH].push(hubs[hc]);
+    allKeys[kH] = true;
+  }
+  for (var lc = 0; lc < loads.length; lc++) {
+    var kL = locKey(loads[lc].lat, loads[lc].lon);
+    if (!loadByCoord[kL]) loadByCoord[kL] = [];
+    loadByCoord[kL].push(loads[lc]);
+    allKeys[kL] = true;
+  }
+
+  function renderFleetCircle(hub, oy) {
+    var p = pt(hub.lat, hub.lon);
+    var r = Math.min(13.5, 7 + hub.cnt * 1.3);
+    var col = hub.night ? "#a855f7" : (hub.times.length ? "#f59e0b" : "#38bdf8");
+
+    var pg = document.createElementNS(ns, "g");
+    pg.setAttribute("class", "pin-node");
+    pg.setAttribute("data-x", p.x.toFixed(2));
+    pg.setAttribute("data-y", p.y.toFixed(2));
+    pg.setAttribute("data-ox", "0");
+    pg.setAttribute("data-oy", oy || 0);
+    pg.setAttribute("filter", "url(#pinShadow)");
+
+    var halo = document.createElementNS(ns, "circle");
+    halo.setAttribute("cx", "0"); halo.setAttribute("cy", "0"); halo.setAttribute("r", r + 4);
+    halo.setAttribute("fill", hub.haz ? "#ef4444" : col); halo.setAttribute("opacity", hub.haz ? "0.35" : "0.24");
+    pg.appendChild(halo);
+
+    var c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", "0"); c.setAttribute("cy", "0"); c.setAttribute("r", r);
+    c.setAttribute("fill", col);
+    c.setAttribute("stroke", hub.haz ? "#ef4444" : "#071310");
+    c.setAttribute("stroke-width", hub.haz ? "2.4" : "1.8");
+    pg.appendChild(c);
+
+    var tx = document.createElementNS(ns, "text");
+    tx.setAttribute("x", "0"); tx.setAttribute("y", "0"); tx.setAttribute("class", "cnt"); tx.textContent = hub.cnt;
+    pg.appendChild(tx);
+
+    var hazSuffix = hub.haz ? " [HAZ]" : "";
+    var timeSuffix = hub.times.length ? " (" + hub.times.join(", ") + ")" : (hub.night ? " (Night)" : "");
+    var labelStr = hub.name + hazSuffix + timeSuffix;
+    var pillW = labelStr.length * 6.2 + 10;
+
+    var rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", r + 5); rect.setAttribute("y", "-8");
+    rect.setAttribute("width", pillW); rect.setAttribute("height", "16");
+    rect.setAttribute("class", hub.haz ? "lbl-bg h" : "lbl-bg");
+    pg.appendChild(rect);
+
+    var lb = document.createElementNS(ns, "text");
+    lb.setAttribute("x", r + 10); lb.setAttribute("y", "3.5");
+    lb.setAttribute("class", hub.haz ? "lbl h" : "lbl");
+    lb.textContent = labelStr;
+    pg.appendChild(lb);
+
+    pg.onmousemove = function(e) {
+      showTip(e,
+        '<strong style="color:' + (hub.haz ? "#fca5a5" : col) + ';">' + escHtml(hub.name) + ' &mdash; ' + hub.cnt + ' Available' + (hub.haz ? ' (&#9763; ADR/HAZ)' : '') + '</strong>' +
+        '<div style="color:#8fb3a8;margin-top:2px;">' + escHtml(hub.reg) + '</div>' +
+        (hub.times.length ? '<div style="color:#fbbf24;margin-top:3px;">Waves: ' + escHtml(hub.times.join(", ")) + '</div>' : ''),
+        hub.haz ? "#ef4444" : col
+      );
+    };
+    pg.onmouseleave = hideTip;
+    pins.appendChild(pg);
+  }
+
+  function renderLoadDiamond(ld, oy) {
+    var st = loadStatuses[ld.name] || "";
+    var isNo = (st === "no"), isOk = (st === "ok");
+    var lp = pt(ld.lat, ld.lon);
+    var col = isNo ? "#ef4444" : (ld.haz ? "#ef4444" : "#10b981");
+    var near = ld._near || [];
+
+    var lg = document.createElementNS(ns, "g");
+    lg.setAttribute("class", "pin-node");
+    lg.setAttribute("data-x", lp.x.toFixed(2));
+    lg.setAttribute("data-y", lp.y.toFixed(2));
+    lg.setAttribute("data-ox", "0");
+    lg.setAttribute("data-oy", oy || 0);
+    lg.setAttribute("filter", "url(#pinShadow)");
+    if (isNo) lg.setAttribute("opacity", "0.65");
+
+    var sz = ld.haz ? 11 : 9.5, poly = document.createElementNS(ns, "polygon");
+    poly.setAttribute("points", "0," + (-sz) + " " + sz + ",0 0," + sz + " " + (-sz) + ",0");
+    poly.setAttribute("fill", col);
+    poly.setAttribute("stroke", isOk ? "#34d399" : (ld.haz ? "#fbbf24" : "#ffffff"));
+    poly.setAttribute("stroke-width", isOk ? "2.4" : "1.8");
+    lg.appendChild(poly);
+
+    var ltx = document.createElementNS(ns, "text");
+    ltx.setAttribute("x", "0"); ltx.setAttribute("y", "0"); ltx.setAttribute("class", "cnt");
+    if (ld.haz || isNo) ltx.setAttribute("fill", "#ffffff");
+    ltx.textContent = isNo ? "\u2715" : (isOk ? "\u2713" : ld.cnt);
+    lg.appendChild(ltx);
+
+    var prefix = isNo ? "NO COVER: " : (isOk ? "BOOKED: " : (ld.haz ? "HAZ: " : "LOAD: "));
+    var lStr = prefix + ld.name;
+    var lPillW = lStr.length * 6.4 + 10;
+    var lRect = document.createElementNS(ns, "rect");
+    lRect.setAttribute("x", sz + 5); lRect.setAttribute("y", "-8");
+    lRect.setAttribute("width", lPillW); lRect.setAttribute("height", "16");
+    lRect.setAttribute("class", (ld.haz || isNo) ? "lbl-bg h" : "lbl-bg g");
+    lg.appendChild(lRect);
+
+    var llb = document.createElementNS(ns, "text");
+    llb.setAttribute("x", sz + 10); llb.setAttribute("y", "3.5");
+    llb.setAttribute("class", (ld.haz || isNo) ? "lbl h" : "lbl g");
+    llb.textContent = lStr;
+    lg.appendChild(llb);
+
+    var nearHtml = near.length ? near.map(function(n) { return n.name + (n.haz ? " [HAZ]" : "") + " (" + n.cnt + "x, ~" + n.mi + " mi)"; }).join("<br>") : "No fleet available";
+    var statusNote = isNo ? '<div style="color:#f87171;font-weight:700;margin-top:2px;">&#10005; Marked Cannot Cover</div>'
+                   : isOk ? '<div style="color:#34d399;font-weight:700;margin-top:2px;">&#10003; Confirmed &amp; Booked</div>' : '';
+    lg.onmousemove = function(e) {
+      showTip(e, '<strong style="color:' + col + ';">' + (ld.haz ? "&#9763; HAZARDOUS LOAD" : "OFFERED LOAD") + ': ' + escHtml(ld.name) + ' (' + ld.cnt + 'x)</strong>' + statusNote + '<div style="color:#cbd5e1;font-size:11px;margin-top:4px;">' + nearHtml + '</div>', col);
+    };
+    lg.onmouseleave = hideTip;
+    pins.appendChild(lg);
+  }
+
+  for (var key in allKeys) {
+    (function(hListAtLoc, lListAtLoc) {
+      // CASE 1: SPLIT PIN (Both Fleet Availability AND Load Offer at exact same coordinates)
+      if (hListAtLoc && hListAtLoc.length > 0 && lListAtLoc && lListAtLoc.length > 0) {
+        var totalHubCnt = 0, anyHubHaz = false, anyHubNight = false, allWaves = [];
+        for (var hi = 0; hi < hListAtLoc.length; hi++) {
+          totalHubCnt += hListAtLoc[hi].cnt;
+          if (hListAtLoc[hi].haz) anyHubHaz = true;
+          if (hListAtLoc[hi].night) anyHubNight = true;
+          for (var wt = 0; wt < hListAtLoc[hi].times.length; wt++) {
+            if (allWaves.indexOf(hListAtLoc[hi].times[wt]) === -1) allWaves.push(hListAtLoc[hi].times[wt]);
+          }
+        }
+        var hub = hListAtLoc[0];
+        var ld = lListAtLoc[0];
+
+        var p = pt(hub.lat, hub.lon);
+        var r = 13.5;
+        var st = loadStatuses[ld.name] || "";
+        var isNo = (st === "no"), isOk = (st === "ok");
+
+        var hubCol = anyHubNight ? "#a855f7" : (allWaves.length ? "#f59e0b" : "#38bdf8");
+        var loadCol = isNo ? "#ef4444" : (ld.haz ? "#ef4444" : "#10b981");
+
+        var pg = document.createElementNS(ns, "g");
+        pg.setAttribute("class", "pin-node");
+        pg.setAttribute("data-x", p.x.toFixed(2));
+        pg.setAttribute("data-y", p.y.toFixed(2));
+        pg.setAttribute("data-ox", "0");
+        pg.setAttribute("data-oy", "0");
+        pg.setAttribute("filter", "url(#pinShadow)");
+
+        // Outer subtle dual-halo
+        var halo = document.createElementNS(ns, "circle");
+        halo.setAttribute("cx", "0"); halo.setAttribute("cy", "0"); halo.setAttribute("r", r + 4);
+        halo.setAttribute("fill", hubCol); halo.setAttribute("opacity", "0.22");
+        pg.appendChild(halo);
+
+        // Left Semicircle (Available Fleet)
+        var leftArc = document.createElementNS(ns, "path");
+        leftArc.setAttribute("d", "M 0," + (-r) + " A " + r + "," + r + " 0 0,0 0," + r + " Z");
+        leftArc.setAttribute("fill", hubCol);
+        pg.appendChild(leftArc);
+
+        // Right Semicircle (Offered Load)
+        var rightArc = document.createElementNS(ns, "path");
+        rightArc.setAttribute("d", "M 0," + (-r) + " A " + r + "," + r + " 0 0,1 0," + r + " Z");
+        rightArc.setAttribute("fill", loadCol);
+        if (isNo) rightArc.setAttribute("opacity", "0.75");
+        pg.appendChild(rightArc);
+
+        // Crisp Outer Border & Center Divider Line
+        var ring = document.createElementNS(ns, "circle");
+        ring.setAttribute("cx", "0"); ring.setAttribute("cy", "0"); ring.setAttribute("r", r);
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", (anyHubHaz || ld.haz) ? "#fbbf24" : "#071310");
+        ring.setAttribute("stroke-width", "1.8");
+        pg.appendChild(ring);
+
+        var divLine = document.createElementNS(ns, "line");
+        divLine.setAttribute("x1", "0"); divLine.setAttribute("y1", -r);
+        divLine.setAttribute("x2", "0"); divLine.setAttribute("y2", r);
+        divLine.setAttribute("stroke", "#071310");
+        divLine.setAttribute("stroke-width", "1.6");
+        pg.appendChild(divLine);
+
+        // Left Count (Fleet Available)
+        var tLeft = document.createElementNS(ns, "text");
+        tLeft.setAttribute("x", (-r * 0.48).toFixed(1)); tLeft.setAttribute("y", "0");
+        tLeft.setAttribute("class", "cnt-sm");
+        tLeft.textContent = totalHubCnt;
+        pg.appendChild(tLeft);
+
+        // Right Count / Status (Load Offer)
+        var tRight = document.createElementNS(ns, "text");
+        tRight.setAttribute("x", (r * 0.48).toFixed(1)); tRight.setAttribute("y", "0");
+        tRight.setAttribute("class", "cnt-sm");
+        if (ld.haz || isNo) tRight.setAttribute("fill", "#ffffff");
+        tRight.textContent = isNo ? "\u2715" : (isOk ? "\u2713" : ld.cnt);
+        pg.appendChild(tRight);
+
+        // Combined Pill Label showing both Fleet & Load clearly
+        var loadTag = isNo ? "NO COVER" : (isOk ? "BOOKED" : (ld.haz ? ld.cnt + " HAZ" : ld.cnt + " Load"));
+        var labelStr = hub.name + " (" + totalHubCnt + " Avail | " + loadTag + ")";
+        var pillW = labelStr.length * 6.0 + 12;
+
+        var rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", r + 5); rect.setAttribute("y", "-8");
+        rect.setAttribute("width", pillW); rect.setAttribute("height", "16");
+        rect.setAttribute("class", (anyHubHaz || ld.haz || isNo) ? "lbl-bg h" : "lbl-bg split");
+        pg.appendChild(rect);
+
+        var lb = document.createElementNS(ns, "text");
+        lb.setAttribute("x", r + 10); lb.setAttribute("y", "3.5");
+        lb.setAttribute("class", "lbl");
+        lb.textContent = labelStr;
+        pg.appendChild(lb);
+
+        pg.onmousemove = function(e) {
+          var tipHtml = '<strong style="color:#38bdf8;">' + escHtml(hub.name) + ' (Split Location)</strong>' +
+            '<div style="color:#7dd3fc;margin-top:3px;">&#9679; Fleet Available: <b>' + totalHubCnt + 'x</b>' + (anyHubHaz ? ' [HAZ]' : '') + (allWaves.length ? ' (' + escHtml(allWaves.join(", ")) + ')' : '') + '</div>' +
+            '<div style="color:' + (isNo ? '#f87171' : '#6ee7b7') + ';margin-top:2px;">&#9670; Offered Load: <b>' + ld.cnt + 'x</b>' + (ld.haz ? ' [HAZ]' : '') + (isOk ? ' &mdash; BOOKED &#10003;' : (isNo ? ' &mdash; NO COVER &#10005;' : '')) + '</div>';
+          showTip(e, tipHtml, "#38bdf8");
+        };
+        pg.onmouseleave = hideTip;
+        pins.appendChild(pg);
+        return;
+      }
+
+      // CASE 2: FLEET ONLY PIN(S)
+      if (hListAtLoc && hListAtLoc.length > 0) {
+        for (var hf = 0; hf < hListAtLoc.length; hf++) {
+          var oyH = (hListAtLoc.length > 1) ? ((hf - (hListAtLoc.length - 1) / 2) * 20) : 0;
+          renderFleetCircle(hListAtLoc[hf], oyH);
+        }
+      }
+
+      // CASE 3: LOAD ONLY PIN(S)
+      if (lListAtLoc && lListAtLoc.length > 0) {
+        for (var lf2 = 0; lf2 < lListAtLoc.length; lf2++) {
+          var oyL = (lListAtLoc.length > 1) ? ((lf2 - (lListAtLoc.length - 1) / 2) * 20) : 0;
+          renderLoadDiamond(lListAtLoc[lf2], oyL);
+        }
+      }
+    })(hubByCoord[key], loadByCoord[key]);
   }
 
   applyTransform();
