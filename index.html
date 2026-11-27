@@ -183,7 +183,7 @@
 </head>
 <body>
 <div class="sidebar">
-  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v19.5-IE LIVE</span></div>
+  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v19.6-IE SPLIT</span></div>
   <div class="sync-bar"><span id="sync-info">Connecting to crew board...</span><span id="last-time">--:--</span></div>
   <div class="stats">
     <div class="stat"><b id="s-units">0</b><span>Available</span></div>
@@ -192,11 +192,11 @@
   </div>
   <div>
     <label><span>1. Crew Fleet Availability</span><span style="color:#2dd4bf;font-size:11px;">Eircodes &bull; BT &bull; Haz/ADR</span></label>
-    <textarea id="avail" oninput="onUserEdit()" placeholder="e.g. Locals x 3&#10;Dublin Port x 2 Haz&#10;Munster&#10;Belfast 0700, 1000"></textarea>
+    <textarea id="avail" oninput="onUserEdit()" placeholder="e.g. Galway x 4&#10;Dublin Port x 2 Haz&#10;Munster&#10;Belfast 0700, 1000"></textarea>
   </div>
   <div>
     <label><span>2. Potential Load Offers</span><span style="color:#34d399;font-size:11px;">&#10005; No Cover &bull; &#10003; Booked</span></label>
-    <textarea id="loads" oninput="onUserEdit()" placeholder="e.g. Cork Haz, Galway, BT36, X91 PX5V"></textarea>
+    <textarea id="loads" oninput="onUserEdit()" placeholder="e.g. Galway, Cork Haz, BT36, X91 PX5V"></textarea>
   </div>
   <div class="btns">
     <button type="button" class="btn-sub" onclick="clearLoadsOnly()">Clear Loads</button>
@@ -238,7 +238,7 @@
     <div class="row"><span class="dia hz"></span> &#9763; Haz / Uncovered Load</div>
   </div>
 
-  <div class="zoom-hint">Scroll wheel to zoom &bull; Drag to pan &bull; Click load name to open Maps</div>
+  <div class="zoom-hint">Scroll wheel to zoom &bull; Drag to pan &bull; Split pins auto-separate co-located fleet &amp; loads</div>
   <div class="zoom-controls">
     <button type="button" class="zoom-btn" onclick="stepZoom(-0.45)" title="Zoom Out">&minus;</button>
     <span class="zoom-level" id="zoom-pct">100%</span>
@@ -404,6 +404,7 @@ function pt(lat, lon) {
   }
 })();
 
+// Pan & Pinpoint-Zoom State (keeps split-pin pixel offsets constant at every zoom level)
 var zoomScale = 1, panX = 0, panY = 0, isDragging = false, dragStartX = 0, dragStartY = 0;
 
 function applyTransform() {
@@ -418,9 +419,23 @@ function applyTransform() {
   var inv = (1 / zoomScale).toFixed(4);
   var pinNodes = document.querySelectorAll(".pin-node");
   for (var i = 0; i < pinNodes.length; i++) {
-    var px = pinNodes[i].getAttribute("data-x");
-    var py = pinNodes[i].getAttribute("data-y");
-    pinNodes[i].setAttribute("transform", "translate(" + px + "," + py + ") scale(" + inv + ")");
+    var px = parseFloat(pinNodes[i].getAttribute("data-x"));
+    var py = parseFloat(pinNodes[i].getAttribute("data-y"));
+    var ox = parseFloat(pinNodes[i].getAttribute("data-ox") || "0") / zoomScale;
+    var oy = parseFloat(pinNodes[i].getAttribute("data-oy") || "0") / zoomScale;
+    pinNodes[i].setAttribute("transform", "translate(" + (px + ox).toFixed(2) + "," + (py + oy).toFixed(2) + ") scale(" + inv + ")");
+  }
+
+  var splitBridges = document.querySelectorAll(".split-bridge");
+  for (var b = 0; b < splitBridges.length; b++) {
+    var bx = parseFloat(splitBridges[b].getAttribute("data-x"));
+    var by = parseFloat(splitBridges[b].getAttribute("data-y"));
+    var span = parseFloat(splitBridges[b].getAttribute("data-span") || "14") / zoomScale;
+    splitBridges[b].setAttribute("x1", (bx - span).toFixed(2));
+    splitBridges[b].setAttribute("y1", by.toFixed(2));
+    splitBridges[b].setAttribute("x2", (bx + span).toFixed(2));
+    splitBridges[b].setAttribute("y2", by.toFixed(2));
+    splitBridges[b].setAttribute("stroke-width", (2.0 / zoomScale).toFixed(2));
   }
 
   var connLines = document.querySelectorAll(".conn-line");
@@ -504,7 +519,6 @@ var HUBS = {
   "north west":         ["North West Region",           54.4500, -8.1500, "Sligo / Donegal / Leitrim / Derry"],
   "border":             ["Border Corridor",             54.0500, -6.5500, "Dundalk / Newry / Monaghan / Cavan"],
 
-  // Major Ports & Industrial Estates / Logistics Parks
   "dublin port":        ["Dublin Port",                 53.3468, -6.1972, "Dublin Port / East Wall (M50/M1)"],
   "rosslare":           ["Rosslare Europort",           52.2533, -6.3372, "Co. Wexford Ferry Port (N25/M11)"],
   "ringaskiddy":        ["Ringaskiddy Port",            51.8325, -8.3214, "Port of Cork (N28)"],
@@ -527,7 +541,6 @@ var HUBS = {
   "mallusk":            ["Mallusk Industrial Est",      54.6855, -5.9935, "Newtownabbey (M2 J4)"],
   "duncrue":            ["Duncrue Industrial Est",      54.6235, -5.9085, "Belfast Harbour (M2)"],
 
-  // Republic of Ireland Cities, Towns & Counties
   "dublin":             ["Dublin",                      53.3498, -6.2603, "Co. Dublin (M50 Hub)"],
   "blanchardstown":     ["Blanchardstown",              53.3881, -6.3756, "Dublin 15 (M50/N3)"],
   "tallaght":           ["Tallaght",                    53.2878, -6.3734, "Dublin 24 (M50/N81)"],
@@ -593,7 +606,6 @@ var HUBS = {
   "cavan":              ["Cavan",                       53.9908, -7.3606, "Co. Cavan (N3)"],
   "monaghan":           ["Monaghan",                    54.2492, -6.9683, "Co. Monaghan (N2)"],
 
-  // Northern Ireland Cities, Towns & Counties
   "belfast":            ["Belfast",                     54.5973, -5.9301, "Co. Antrim / Down (M1/M2)"],
   "lisburn":            ["Lisburn",                     54.5162, -6.0580, "Co. Antrim (M1)"],
   "newry":              ["Newry",                       54.1751, -6.3402, "Co. Down / Armagh (A1)"],
@@ -624,7 +636,6 @@ var HUBS = {
 
 var HUB_KEYS = Object.keys(HUBS).sort(function(a, b) { return b.length - a.length; });
 
-// All 139 Irish Eircode Routing Keys (Instant Zero-Latency Resolution)
 var EIRCODE_KEYS = {
   "a41":["Ballyboughal (A41)",53.5208,-6.2664,"Co. Dublin"],
   "a42":["Garristown (A42)",53.5681,-6.3853,"Co. Dublin"],
@@ -767,7 +778,7 @@ var EIRCODE_KEYS = {
 };
 
 var CACHE = {}, BUSY = {}, MISS = {}, timer = null, pushTimer = null, isTyping = false, lastSnapshot = "", chatMessages = [], loadStatuses = {};
-try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v195") || "{}"); } catch (e) {}
+try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v196") || "{}"); } catch (e) {}
 
 function miles(a, b) {
   var dLat = (b.lat - a.lat) * 0.0174533, dLon = (b.lon - a.lon) * 0.0174533;
@@ -941,7 +952,6 @@ function pullFromCloud() {
     });
 }
 
-// Detects any 3-char Eircode Routing Key OR 7-char full Eircode (with or without space)
 function matchEircodeInstant(tok) {
   for (var i = 0; i < tok.length; i++) {
     var w = tok[i];
@@ -963,7 +973,7 @@ function matchEircodeInstant(tok) {
 
 function saveCacheAndRun(q, val) {
   CACHE[q] = val;
-  try { localStorage.setItem("ie_geo_v195", JSON.stringify(CACHE)); } catch (e) {}
+  try { localStorage.setItem("ie_geo_v196", JSON.stringify(CACHE)); } catch (e) {}
   run();
 }
 
@@ -1024,14 +1034,12 @@ function parse(text, missList, pendList) {
     }
     if (cnt === 1 && times.length > 1) cnt = times.length;
 
-    // 1. Instant Eircode Match (zero network delay, works for X91 PX5V, X91PX5V, or X91)
     var eirMatch = matchEircodeInstant(rem);
     if (eirMatch) {
       out.push({ name: eirMatch.name, lat: eirMatch.lat, lon: eirMatch.lon, reg: eirMatch.reg, rawQuery: eirMatch.rawQuery, cnt: cnt, times: times, night: night, haz: haz });
       continue;
     }
 
-    // 2. Built-in Irish Hubs, Ports, Industrial Estates & Counties
     var found = null;
     for (var hk = 0; hk < HUB_KEYS.length; hk++) {
       var k = HUB_KEYS[hk];
@@ -1048,20 +1056,27 @@ function parse(text, missList, pendList) {
   return out;
 }
 
-function merge(arr) {
+// Merge identical entries, while keeping distinct types (e.g. Standard vs Timed/Night/Haz at same hub) split cleanly
+function merge(arr, allowSplitTypes) {
   var m = {}, res = [];
   for (var i = 0; i < arr.length; i++) {
     var x = arr[i];
-    if (!m[x.name]) { m[x.name] = { name: x.name, lat: x.lat, lon: x.lon, reg: x.reg, rawQuery: x.rawQuery || x.name, cnt: x.cnt, times: x.times.slice(), night: x.night, haz: x.haz }; }
+    var typeTag = allowSplitTypes ? ("|" + (x.haz ? "H" : "") + (x.night ? "N" : "") + (x.times.length ? "T" : "")) : "";
+    var key = x.name + typeTag;
+    if (!m[key]) { m[key] = { name: x.name, lat: x.lat, lon: x.lon, reg: x.reg, rawQuery: x.rawQuery || x.name, cnt: x.cnt, times: x.times.slice(), night: x.night, haz: x.haz }; }
     else {
-      m[x.name].cnt += x.cnt;
-      if (x.night) m[x.name].night = true;
-      if (x.haz) m[x.name].haz = true;
-      for (var t = 0; t < x.times.length; t++) if (m[x.name].times.indexOf(x.times[t]) === -1) m[x.name].times.push(x.times[t]);
+      m[key].cnt += x.cnt;
+      if (x.night) m[key].night = true;
+      if (x.haz) m[key].haz = true;
+      for (var t = 0; t < x.times.length; t++) if (m[key].times.indexOf(x.times[t]) === -1) m[key].times.push(x.times[t]);
     }
   }
   for (var k in m) res.push(m[k]);
   return res;
+}
+
+function locKey(lat, lon) {
+  return lat.toFixed(3) + "," + lon.toFixed(3);
 }
 
 function showTip(e, html, borderCol) {
@@ -1080,19 +1095,71 @@ function hideTip() {
 
 function run() {
   var miss = [], pend = [];
-  var hubs = merge(parse(document.getElementById("avail").value, miss, pend));
+  var hubs = merge(parse(document.getElementById("avail").value, miss, pend), true);
   hubs.sort(function(a, b) { return b.cnt - a.cnt; });
 
   var lf = String.fromCharCode(10), cr = String.fromCharCode(13);
   var rawL = document.getElementById("loads").value.split(cr).join(lf).split(",").join(lf).split(lf);
   var lArr = [];
   for (var i = 0; i < rawL.length; i++) if (rawL[i].trim()) lArr = lArr.concat(parse(rawL[i], miss, pend));
-  var loads = merge(lArr);
+  var loads = merge(lArr, false);
+
+  // Build location groups to detect any co-located Fleet + Load (or multi-type Fleet) pins and split them cleanly
+  var locGroups = {};
+  for (var h0 = 0; h0 < hubs.length; h0++) {
+    var lk0 = locKey(hubs[h0].lat, hubs[h0].lon);
+    if (!locGroups[lk0]) locGroups[lk0] = { hubs: [], loads: [] };
+    locGroups[lk0].hubs.push(hubs[h0]);
+  }
+  for (var l0 = 0; l0 < loads.length; l0++) {
+    var lk1 = locKey(loads[l0].lat, loads[l0].lon);
+    if (!locGroups[lk1]) locGroups[lk1] = { hubs: [], loads: [] };
+    locGroups[lk1].loads.push(loads[l0]);
+  }
+
+  for (var lk in locGroups) {
+    var grp = locGroups[lk];
+    var totalItems = grp.hubs.length + grp.loads.length;
+    if (totalItems === 1) {
+      if (grp.hubs.length) { grp.hubs[0].ox = 0; grp.hubs[0].oy = 0; }
+      if (grp.loads.length) { grp.loads[0].ox = 0; grp.loads[0].oy = 0; }
+    } else {
+      // Split co-located pins cleanly: Fleet on left (-ox), Loads on right (+ox), stacked vertically if >2
+      var idx = 0;
+      for (var gi = 0; gi < grp.hubs.length; gi++) {
+        grp.hubs[gi].ox = -14;
+        grp.hubs[gi].oy = (grp.hubs.length > 1) ? ((gi - (grp.hubs.length - 1) / 2) * 20) : 0;
+        grp.hubs[gi].isSplit = true;
+        idx++;
+      }
+      for (var gl = 0; gl < grp.loads.length; gl++) {
+        grp.loads[gl].ox = 14;
+        grp.loads[gl].oy = (grp.loads.length > 1) ? ((gl - (grp.loads.length - 1) / 2) * 20) : 0;
+        grp.loads[gl].isSplit = true;
+      }
+    }
+  }
 
   var pins = document.getElementById("pins"), lines = document.getElementById("lines");
   var hList = document.getElementById("list-hubs"), lList = document.getElementById("list-loads");
   var ns = "http://www.w3.org/2000/svg";
   pins.innerHTML = ""; lines.innerHTML = ""; hList.innerHTML = ""; lList.innerHTML = "";
+
+  // Draw subtle split-pin bridge connector where Fleet & Load share the exact same hub
+  for (var lkBridge in locGroups) {
+    var bg = locGroups[lkBridge];
+    if (bg.hubs.length > 0 && bg.loads.length > 0) {
+      var bp = pt(bg.hubs[0].lat, bg.hubs[0].lon);
+      var bridge = document.createElementNS(ns, "line");
+      bridge.setAttribute("class", "split-bridge");
+      bridge.setAttribute("data-x", bp.x.toFixed(2));
+      bridge.setAttribute("data-y", bp.y.toFixed(2));
+      bridge.setAttribute("data-span", "14");
+      bridge.setAttribute("stroke", "#94a3b8");
+      bridge.setAttribute("stroke-opacity", "0.65");
+      lines.appendChild(bridge);
+    }
+  }
 
   var uTot = 0, lTot = 0;
   for (var a = 0; a < hubs.length; a++) uTot += hubs[a].cnt;
@@ -1111,6 +1178,8 @@ function run() {
       pg.setAttribute("class", "pin-node");
       pg.setAttribute("data-x", p.x.toFixed(2));
       pg.setAttribute("data-y", p.y.toFixed(2));
+      pg.setAttribute("data-ox", hub.ox || 0);
+      pg.setAttribute("data-oy", hub.oy || 0);
       pg.setAttribute("filter", "url(#pinShadow)");
 
       var halo = document.createElementNS(ns, "circle");
@@ -1129,19 +1198,23 @@ function run() {
       tx.setAttribute("x", "0"); tx.setAttribute("y", "0"); tx.setAttribute("class", "cnt"); tx.textContent = hub.cnt;
       pg.appendChild(tx);
 
+      // If split on the left of a co-located load, place Fleet label cleanly to the LEFT so it never collides with the Load label on the right
       var hazSuffix = hub.haz ? " [HAZ]" : "";
       var timeSuffix = hub.times.length ? " (" + hub.times.join(", ") + ")" : (hub.night ? " (Night)" : "");
       var labelStr = hub.name + hazSuffix + timeSuffix;
       var pillW = labelStr.length * 6.2 + 10;
+      var labelLeft = (hub.ox && hub.ox < 0);
 
       var rect = document.createElementNS(ns, "rect");
-      rect.setAttribute("x", r + 5); rect.setAttribute("y", "-8");
+      rect.setAttribute("x", labelLeft ? (-r - 5 - pillW) : (r + 5));
+      rect.setAttribute("y", "-8");
       rect.setAttribute("width", pillW); rect.setAttribute("height", "16");
       rect.setAttribute("class", hub.haz ? "lbl-bg h" : "lbl-bg");
       pg.appendChild(rect);
 
       var lb = document.createElementNS(ns, "text");
-      lb.setAttribute("x", r + 10); lb.setAttribute("y", "3.5");
+      lb.setAttribute("x", labelLeft ? (-r - pillW) : (r + 10));
+      lb.setAttribute("y", "3.5");
       lb.setAttribute("class", hub.haz ? "lbl h" : "lbl");
       lb.textContent = labelStr;
       pg.appendChild(lb);
@@ -1191,6 +1264,7 @@ function run() {
       near = near.slice(0, 3);
 
       for (var m = 0; m < near.length; m++) {
+        if (near[m].mi === 0) continue; // Co-located hub already has a split-pin bridge
         var hp = pt(near[m].lat, near[m].lon), ln = document.createElementNS(ns, "line");
         var baseW = m === 0 ? "2.1" : "1.1";
         ln.setAttribute("class", "conn-line");
@@ -1207,6 +1281,8 @@ function run() {
       lg.setAttribute("class", "pin-node");
       lg.setAttribute("data-x", lp.x.toFixed(2));
       lg.setAttribute("data-y", lp.y.toFixed(2));
+      lg.setAttribute("data-ox", ld.ox || 0);
+      lg.setAttribute("data-oy", ld.oy || 0);
       lg.setAttribute("filter", "url(#pinShadow)");
       if (isNo) lg.setAttribute("opacity", "0.65");
 
@@ -1238,7 +1314,7 @@ function run() {
       llb.textContent = lStr;
       lg.appendChild(llb);
 
-      var nearHtml = near.length ? near.map(function(n) { return n.name + (n.haz ? " [HAZ]" : "") + " (" + n.cnt + "x, ~" + n.mi + " mi)"; }).join("<br>") : "No fleet available";
+      var nearHtml = near.length ? near.map(function(n) { return n.name + (n.haz ? " [HAZ]" : "") + " (" + n.cnt + "x, " + (n.mi === 0 ? "Same Hub" : "~" + n.mi + " mi") + ")"; }).join("<br>") : "No fleet available";
       var statusNote = isNo ? '<div style="color:#f87171;font-weight:700;margin-top:2px;">&#10005; Marked Cannot Cover</div>'
                      : isOk ? '<div style="color:#34d399;font-weight:700;margin-top:2px;">&#10003; Confirmed &amp; Booked</div>' : '';
       lg.onmousemove = function(e) {
@@ -1262,7 +1338,7 @@ function run() {
       mid.className = "load-mid";
       var mTxt = isNo ? "Cannot cover (marked by Ops)"
                : isOk ? "Confirmed / Booked"
-               : (near.length ? (ld.haz && !near[0].haz ? "Nearest (non-ADR): " : "Nearest: ") + near.map(function(n) { return n.name + " (~" + n.mi + "m)"; }).join(" | ") : "No fleet available");
+               : (near.length ? (ld.haz && !near[0].haz ? "Nearest (non-ADR): " : "Nearest: ") + near.map(function(n) { return n.name + " (" + (n.mi === 0 ? "On-site" : "~" + n.mi + "m") + ")"; }).join(" | ") : "No fleet available");
 
       var statusBadge = isNo ? '<span class="tag nc">&#10005; NO COVER</span>'
                       : isOk ? '<span class="tag bk">&#10003; BOOKED</span>' : '';
