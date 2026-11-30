@@ -215,7 +215,7 @@
 </head>
 <body>
 <div class="sidebar">
-  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v20.1-IE LIVE</span></div>
+  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v20.2-IE LIVE</span></div>
 
   <!-- Map 1 (Today) / Map 2 (Tomorrow) Switch -->
   <div class="day-switch">
@@ -591,23 +591,23 @@ function resetZoom() {
 
 var HUBS = {
   // =========================================================================
-  // CUSTOM SITES / CUSTOMER DEPOTS (Add more lines here anytime: "name": ["Label", lat, lon, "Details"],)
+  // CUSTOM SITES / CUSTOMER DEPOTS (Format: "keyword": ["Label", lat, lon, "Details", "Maps Query"],)
   // =========================================================================
-  "medite":             ["Medite (E91 V584)",           52.3612, -7.7425, "Medite Smartply, Clonmel (E91 V584)"],
-  "e91 v584":           ["Medite (E91 V584)",           52.3612, -7.7425, "Medite Smartply, Clonmel (E91 V584)"],
-  "e91v584":            ["Medite (E91 V584)",           52.3612, -7.7425, "Medite Smartply, Clonmel (E91 V584)"],
+  "medite":             ["Medite",                      52.3612, -7.7425, "Medite Smartply, Clonmel", "E91 V584"],
+  "e91 v584":           ["Medite",                      52.3612, -7.7425, "Medite Smartply, Clonmel", "E91 V584"],
+  "e91v584":            ["Medite",                      52.3612, -7.7425, "Medite Smartply, Clonmel", "E91 V584"],
 
-  "martins":            ["Martins (E91 R271)",          52.3578, -7.6845, "Martins, Clonmel (E91 R271)"],
-  "e91 r271":           ["Martins (E91 R271)",          52.3578, -7.6845, "Martins, Clonmel (E91 R271)"],
-  "e91r271":            ["Martins (E91 R271)",          52.3578, -7.6845, "Martins, Clonmel (E91 R271)"],
+  "martins":            ["Martins",                     52.3578, -7.6845, "Martins, Clonmel", "E91 R271"],
+  "e91 r271":           ["Martins",                     52.3578, -7.6845, "Martins, Clonmel", "E91 R271"],
+  "e91r271":            ["Martins",                     52.3578, -7.6845, "Martins, Clonmel", "E91 R271"],
 
-  "smartply":           ["Smartply (X91 PX75)",         52.2668, -7.0245, "SmartPly Belview, Waterford (X91 PX75)"],
-  "x91 px75":           ["Smartply (X91 PX75)",         52.2668, -7.0245, "SmartPly Belview, Waterford (X91 PX75)"],
-  "x91px75":            ["Smartply (X91 PX75)",         52.2668, -7.0245, "SmartPly Belview, Waterford (X91 PX75)"],
+  "smartply":           ["Smartply",                    52.2668, -7.0245, "SmartPly Belview, Waterford", "X91 PX75"],
+  "x91 px75":           ["Smartply",                    52.2668, -7.0245, "SmartPly Belview, Waterford", "X91 PX75"],
+  "x91px75":            ["Smartply",                    52.2668, -7.0245, "SmartPly Belview, Waterford", "X91 PX75"],
 
-  "lpr":                ["LPR (D11 DA03)",              53.3965, -6.3025, "LPR Finglas, Dublin 11 (D11 DA03)"],
-  "d11 da03":           ["LPR (D11 DA03)",              53.3965, -6.3025, "LPR Finglas, Dublin 11 (D11 DA03)"],
-  "d11da03":            ["LPR (D11 DA03)",              53.3965, -6.3025, "LPR Finglas, Dublin 11 (D11 DA03)"],
+  "lpr":                ["LPR",                         53.3965, -6.3025, "LPR Finglas, Dublin 11", "D11 DA03"],
+  "d11 da03":           ["LPR",                         53.3965, -6.3025, "LPR Finglas, Dublin 11", "D11 DA03"],
+  "d11da03":            ["LPR",                         53.3965, -6.3025, "LPR Finglas, Dublin 11", "D11 DA03"],
   // =========================================================================
 
   "local":              ["Locals (Dublin Patch)",       53.3498, -6.2603, "Dublin / M50 / Dublin Port / Kildare / Meath"],
@@ -740,148 +740,148 @@ var HUBS = {
 var HUB_KEYS = Object.keys(HUBS).sort(function(a, b) { return b.length - a.length; });
 
 var EIRCODE_KEYS = {
-  "a41":["Ballyboughal (A41)",53.5208,-6.2664,"Co. Dublin"],
-  "a42":["Garristown (A42)",53.5681,-6.3853,"Co. Dublin"],
-  "a45":["Oldtown (A45)",53.5244,-6.3156,"Co. Dublin"],
-  "a63":["Greystones (A63)",53.1408,-6.0631,"Co. Wicklow"],
-  "a67":["Wicklow (A67)",52.9808,-6.0446,"Co. Wicklow"],
-  "a75":["Castleblayney (A75)",54.1167,-6.7333,"Co. Monaghan"],
-  "a81":["Carrickmacross (A81)",53.9728,-6.7189,"Co. Monaghan"],
-  "a82":["Kells (A82)",53.7264,-6.8792,"Co. Meath"],
-  "a83":["Enfield (A83)",53.4142,-6.8325,"Co. Meath"],
-  "a84":["Ashbourne (A84)",53.5117,-6.3983,"Co. Meath"],
-  "a85":["Dunshaughlin (A85)",53.5125,-6.5400,"Co. Meath"],
-  "a86":["Dunboyne (A86)",53.4186,-6.4736,"Co. Meath"],
-  "a91":["Dundalk (A91)",54.0000,-6.4167,"Co. Louth"],
-  "a92":["Drogheda (A92)",53.7179,-6.3561,"Co. Louth"],
-  "a94":["Blackrock (A94)",53.3015,-6.1778,"Co. Dublin"],
-  "a96":["Glenageary / Dun Laoghaire (A96)",53.2850,-6.1350,"Co. Dublin"],
-  "a98":["Bray (A98)",53.2028,-6.0983,"Co. Wicklow"],
-  "c15":["Navan (C15)",53.6528,-6.6814,"Co. Meath"],
-  "d01":["Dublin 1 (D01)",53.3520,-6.2560,"Dublin North Inner"],
-  "d02":["Dublin 2 (D02)",53.3382,-6.2591,"Dublin South Inner"],
-  "d03":["Dublin 3 (D03)",53.3635,-6.2150,"Dublin Clontarf / East Wall"],
-  "d04":["Dublin 4 (D04)",53.3280,-6.2290,"Dublin Ballsbridge / Ringsend"],
-  "d05":["Dublin 5 (D05)",53.3820,-6.1850,"Dublin Raheny / Artane"],
-  "d06":["Dublin 6 (D06)",53.3180,-6.2680,"Dublin Rathmines / Ranelagh"],
-  "d6w":["Dublin 6W (D6W)",53.3080,-6.3050,"Dublin Templeogue / Terenure"],
-  "d07":["Dublin 7 (D07)",53.3560,-6.2880,"Dublin Phibsborough / Cabra"],
-  "d08":["Dublin 8 (D08)",53.3380,-6.2920,"Dublin Inchicore / Liberties"],
-  "d09":["Dublin 9 (D09)",53.3850,-6.2480,"Dublin Drumcondra / Santry"],
-  "d10":["Dublin 10 (D10)",53.3430,-6.3550,"Dublin Ballyfermot"],
-  "d11":["Dublin 11 (D11)",53.3950,-6.2980,"Dublin Finglas / Ballymun"],
-  "d12":["Dublin 12 (D12)",53.3190,-6.3320,"Dublin Crumlin / Walkinstown"],
-  "d13":["Dublin 13 (D13)",53.3980,-6.1450,"Dublin Baldoyle / Howth"],
-  "d14":["Dublin 14 (D14)",53.2920,-6.2450,"Dublin Dundrum / Churchtown"],
-  "d15":["Dublin 15 (D15)",53.3881,-6.3756,"Dublin Blanchardstown"],
-  "d16":["Dublin 16 (D16)",53.2750,-6.2750,"Dublin Ballinteer / Knocklyon"],
-  "d17":["Dublin 17 (D17)",53.4020,-6.1950,"Dublin Coolock / Darndale"],
-  "d18":["Dublin 18 (D18)",53.2550,-6.1850,"Dublin Sandyford / Foxrock"],
-  "d20":["Dublin 20 (D20)",53.3520,-6.3720,"Dublin Palmerstown / Chapelizod"],
-  "d22":["Dublin 22 (D22)",53.3230,-6.3950,"Dublin Clondalkin"],
-  "d24":["Dublin 24 (D24)",53.2878,-6.3734,"Dublin Tallaght / Citywest"],
-  "e21":["Cahir (E21)",52.3761,-7.9217,"Co. Tipperary"],
-  "e25":["Cashel (E25)",52.5158,-7.8856,"Co. Tipperary"],
-  "e32":["Carrick-on-Suir (E32)",52.3469,-7.4131,"Co. Tipperary"],
-  "e34":["Tipperary Town (E34)",52.4733,-8.1558,"Co. Tipperary"],
-  "e41":["Thurles (E41)",52.6819,-7.8022,"Co. Tipperary"],
-  "e45":["Nenagh (E45)",52.8619,-8.1967,"Co. Tipperary"],
-  "e53":["Roscrea (E53)",52.9550,-7.7983,"Co. Tipperary"],
-  "e91":["Clonmel (E91)",52.3550,-7.7039,"Co. Tipperary"],
-  "f12":["Claremorris (F12)",53.7208,-8.9986,"Co. Mayo"],
-  "f23":["Castlebar (F23)",53.8589,-9.2986,"Co. Mayo"],
-  "f26":["Ballina (F26)",54.1139,-9.1564,"Co. Mayo"],
-  "f28":["Westport (F28)",53.8000,-9.5167,"Co. Mayo"],
-  "f31":["Ballinrobe (F31)",53.6264,-9.2250,"Co. Mayo"],
-  "f35":["Ballyhaunis (F35)",53.7667,-8.7667,"Co. Mayo"],
-  "f42":["Roscommon (F42)",53.6333,-8.1833,"Co. Roscommon"],
-  "f45":["Castlerea (F45)",53.7667,-8.4917,"Co. Roscommon"],
-  "f52":["Boyle (F52)",53.9722,-8.3000,"Co. Roscommon"],
-  "f56":["Ballymote (F56)",54.0889,-8.5194,"Co. Sligo"],
-  "f91":["Sligo (F91)",54.2766,-8.4761,"Co. Sligo"],
-  "f92":["Letterkenny (F92)",54.9558,-7.7342,"Co. Donegal"],
-  "f93":["Lifford / Inishowen (F93)",54.8333,-7.4833,"Co. Donegal"],
-  "f94":["Donegal Town (F94)",54.6538,-8.1096,"Co. Donegal"],
-  "h12":["Cavan (H12)",53.9908,-7.3606,"Co. Cavan"],
-  "h14":["Belturbet (H14)",54.1000,-7.4500,"Co. Cavan"],
-  "h16":["Cootehill (H16)",54.0722,-7.0819,"Co. Cavan"],
-  "h18":["Monaghan (H18)",54.2492,-6.9683,"Co. Monaghan"],
-  "h23":["Clones (H23)",54.1833,-7.2333,"Co. Monaghan"],
-  "h53":["Ballinasloe (H53)",53.3275,-8.2194,"Co. Galway"],
-  "h54":["Tuam (H54)",53.5122,-8.8569,"Co. Galway"],
-  "h62":["Loughrea (H62)",53.1969,-8.5669,"Co. Galway"],
-  "h65":["Athenry (H65)",53.2986,-8.7458,"Co. Galway"],
-  "h71":["Clifden (H71)",53.4892,-10.0194,"Co. Galway"],
-  "h91":["Galway (H91)",53.2707,-9.0568,"Co. Galway"],
-  "k32":["Balbriggan (K32)",53.6108,-6.1819,"Co. Dublin"],
-  "k34":["Skerries (K34)",53.5828,-6.1083,"Co. Dublin"],
-  "k36":["Malahide (K36)",53.4508,-6.1544,"Co. Dublin"],
-  "k45":["Lusk (K45)",53.5256,-6.1669,"Co. Dublin"],
-  "k56":["Rush (K56)",53.5219,-6.0914,"Co. Dublin"],
-  "k67":["Swords (K67)",53.4597,-6.2181,"Co. Dublin"],
-  "k78":["Lucan (K78)",53.3572,-6.4486,"Co. Dublin"],
-  "n37":["Athlone (N37)",53.4239,-7.9407,"Co. Westmeath"],
-  "n39":["Longford (N39)",53.7275,-7.7931,"Co. Longford"],
-  "n41":["Carrick-on-Shannon (N41)",53.9469,-8.0900,"Co. Leitrim"],
-  "n91":["Mullingar (N91)",53.5264,-7.3389,"Co. Westmeath"],
-  "p12":["Macroom (P12)",51.9069,-8.9569,"Co. Cork"],
-  "p14":["Crookstown (P14)",51.8389,-8.8361,"Co. Cork"],
-  "p17":["Kinsale (P17)",51.7075,-8.5306,"Co. Cork"],
-  "p24":["Cobh (P24)",51.8503,-8.2944,"Co. Cork"],
-  "p25":["Midleton (P25)",51.9144,-8.1753,"Co. Cork"],
-  "p31":["Ballincollig (P31)",51.8878,-8.5858,"Co. Cork"],
-  "p36":["Youghal (P36)",51.9500,-7.8500,"Co. Cork"],
-  "p43":["Carrigaline (P43)",51.8117,-8.3986,"Co. Cork"],
-  "p47":["Dunmanway (P47)",51.7214,-9.1125,"Co. Cork"],
-  "p51":["Mallow (P51)",52.1333,-8.6333,"Co. Cork"],
-  "p56":["Charleville (P56)",52.3544,-8.6836,"Co. Cork"],
-  "p61":["Fermoy (P61)",52.1358,-8.2758,"Co. Cork"],
-  "p67":["Mitchelstown (P67)",52.2658,-8.2681,"Co. Cork"],
-  "p72":["Bandon (P72)",51.7469,-8.7425,"Co. Cork"],
-  "p75":["Bantry (P75)",51.6806,-9.4528,"Co. Cork"],
-  "p81":["Skibbereen (P81)",51.5500,-9.2667,"Co. Cork"],
-  "p85":["Clonakilty (P85)",51.6231,-8.8706,"Co. Cork"],
-  "r14":["Athy (R14)",52.9914,-6.9803,"Co. Kildare"],
-  "r21":["Bagenalstown (R21)",52.7014,-6.9597,"Co. Carlow"],
-  "r32":["Portlaoise (R32)",53.0344,-7.2997,"Co. Laois"],
-  "r35":["Tullamore (R35)",53.2739,-7.4889,"Co. Offaly"],
-  "r42":["Birr (R42)",53.0958,-7.9133,"Co. Offaly"],
-  "r45":["Edenderry (R45)",53.3436,-7.0486,"Co. Offaly"],
-  "r51":["Kildare Town (R51)",53.1561,-6.9144,"Co. Kildare"],
-  "r56":["Curragh (R56)",53.1514,-6.8350,"Co. Kildare"],
-  "r93":["Carlow (R93)",52.8408,-6.9261,"Co. Carlow"],
-  "r95":["Kilkenny (R95)",52.6541,-7.2448,"Co. Kilkenny"],
-  "t12":["Cork South (T12)",51.8850,-8.4750,"Co. Cork"],
-  "t23":["Cork North (T23)",51.9120,-8.4750,"Co. Cork"],
-  "t34":["Whitechurch (T34)",51.9750,-8.5250,"Co. Cork"],
-  "t45":["Glanmire / Little Island (T45)",51.9150,-8.3850,"Co. Cork"],
-  "t56":["Watergrasshill (T56)",52.0117,-8.3444,"Co. Cork"],
-  "v14":["Shannon (V14)",52.7139,-8.8672,"Co. Clare"],
-  "v15":["Kilrush (V15)",52.6397,-9.4833,"Co. Clare"],
-  "v23":["Cahersiveen (V23)",51.9486,-10.2236,"Co. Kerry"],
-  "v31":["Listowel (V31)",52.4464,-9.4853,"Co. Kerry"],
-  "v35":["Kilmallock (V35)",52.4000,-8.5772,"Co. Limerick"],
-  "v42":["Newcastle West (V42)",52.4492,-9.0611,"Co. Limerick"],
-  "v92":["Tralee (V92)",52.2713,-9.6999,"Co. Kerry"],
-  "v93":["Killarney (V93)",52.0599,-9.5044,"Co. Kerry"],
-  "v94":["Limerick (V94)",52.6638,-8.6267,"Co. Limerick"],
-  "v95":["Ennis (V95)",52.8436,-8.9864,"Co. Clare"],
-  "w12":["Newbridge (W12)",53.1819,-6.7967,"Co. Kildare"],
-  "w23":["Celbridge / Leixlip / Maynooth (W23)",53.3550,-6.5450,"Co. Kildare"],
-  "w34":["Monasterevin (W34)",53.1408,-7.0664,"Co. Kildare"],
-  "w91":["Naas (W91)",53.2158,-6.6669,"Co. Kildare"],
-  "x35":["Dungarvan (X35)",52.0881,-7.6253,"Co. Waterford"],
-  "x42":["Kilmacthomas (X42)",52.2056,-7.4250,"Co. Waterford"],
-  "x91":["Waterford (X91)",52.2593,-7.1101,"Co. Waterford"],
-  "y14":["Arklow (Y14)",52.7931,-6.1414,"Co. Wicklow"],
-  "y21":["Enniscorthy (Y21)",52.5008,-6.5578,"Co. Wexford"],
-  "y25":["Gorey (Y25)",52.6747,-6.2925,"Co. Wexford"],
-  "y34":["New Ross (Y34)",52.3967,-6.9367,"Co. Wexford"],
-  "y35":["Wexford / Rosslare (Y35)",52.3369,-6.4633,"Co. Wexford"]
+  "a41":["Ballyboughal",53.5208,-6.2664,"Co. Dublin"],
+  "a42":["Garristown",53.5681,-6.3853,"Co. Dublin"],
+  "a45":["Oldtown",53.5244,-6.3156,"Co. Dublin"],
+  "a63":["Greystones",53.1408,-6.0631,"Co. Wicklow"],
+  "a67":["Wicklow",52.9808,-6.0446,"Co. Wicklow"],
+  "a75":["Castleblayney",54.1167,-6.7333,"Co. Monaghan"],
+  "a81":["Carrickmacross",53.9728,-6.7189,"Co. Monaghan"],
+  "a82":["Kells",53.7264,-6.8792,"Co. Meath"],
+  "a83":["Enfield",53.4142,-6.8325,"Co. Meath"],
+  "a84":["Ashbourne",53.5117,-6.3983,"Co. Meath"],
+  "a85":["Dunshaughlin",53.5125,-6.5400,"Co. Meath"],
+  "a86":["Dunboyne",53.4186,-6.4736,"Co. Meath"],
+  "a91":["Dundalk",54.0000,-6.4167,"Co. Louth"],
+  "a92":["Drogheda",53.7179,-6.3561,"Co. Louth"],
+  "a94":["Blackrock",53.3015,-6.1778,"Co. Dublin"],
+  "a96":["Glenageary / Dun Laoghaire",53.2850,-6.1350,"Co. Dublin"],
+  "a98":["Bray",53.2028,-6.0983,"Co. Wicklow"],
+  "c15":["Navan",53.6528,-6.6814,"Co. Meath"],
+  "d01":["Dublin 1",53.3520,-6.2560,"Dublin North Inner"],
+  "d02":["Dublin 2",53.3382,-6.2591,"Dublin South Inner"],
+  "d03":["Dublin 3",53.3635,-6.2150,"Dublin Clontarf / East Wall"],
+  "d04":["Dublin 4",53.3280,-6.2290,"Dublin Ballsbridge / Ringsend"],
+  "d05":["Dublin 5",53.3820,-6.1850,"Dublin Raheny / Artane"],
+  "d06":["Dublin 6",53.3180,-6.2680,"Dublin Rathmines / Ranelagh"],
+  "d6w":["Dublin 6W",53.3080,-6.3050,"Dublin Templeogue / Terenure"],
+  "d07":["Dublin 7",53.3560,-6.2880,"Dublin Phibsborough / Cabra"],
+  "d08":["Dublin 8",53.3380,-6.2920,"Dublin Inchicore / Liberties"],
+  "d09":["Dublin 9",53.3850,-6.2480,"Dublin Drumcondra / Santry"],
+  "d10":["Dublin 10",53.3430,-6.3550,"Dublin Ballyfermot"],
+  "d11":["Dublin 11",53.3950,-6.2980,"Dublin Finglas / Ballymun"],
+  "d12":["Dublin 12",53.3190,-6.3320,"Dublin Crumlin / Walkinstown"],
+  "d13":["Dublin 13",53.3980,-6.1450,"Dublin Baldoyle / Howth"],
+  "d14":["Dublin 14",53.2920,-6.2450,"Dublin Dundrum / Churchtown"],
+  "d15":["Dublin 15",53.3881,-6.3756,"Dublin Blanchardstown"],
+  "d16":["Dublin 16",53.2750,-6.2750,"Dublin Ballinteer / Knocklyon"],
+  "d17":["Dublin 17",53.4020,-6.1950,"Dublin Coolock / Darndale"],
+  "d18":["Dublin 18",53.2550,-6.1850,"Dublin Sandyford / Foxrock"],
+  "d20":["Dublin 20",53.3520,-6.3720,"Dublin Palmerstown / Chapelizod"],
+  "d22":["Dublin 22",53.3230,-6.3950,"Dublin Clondalkin"],
+  "d24":["Dublin 24",53.2878,-6.3734,"Dublin Tallaght / Citywest"],
+  "e21":["Cahir",52.3761,-7.9217,"Co. Tipperary"],
+  "e25":["Cashel",52.5158,-7.8856,"Co. Tipperary"],
+  "e32":["Carrick-on-Suir",52.3469,-7.4131,"Co. Tipperary"],
+  "e34":["Tipperary Town",52.4733,-8.1558,"Co. Tipperary"],
+  "e41":["Thurles",52.6819,-7.8022,"Co. Tipperary"],
+  "e45":["Nenagh",52.8619,-8.1967,"Co. Tipperary"],
+  "e53":["Roscrea",52.9550,-7.7983,"Co. Tipperary"],
+  "e91":["Clonmel",52.3550,-7.7039,"Co. Tipperary"],
+  "f12":["Claremorris",53.7208,-8.9986,"Co. Mayo"],
+  "f23":["Castlebar",53.8589,-9.2986,"Co. Mayo"],
+  "f26":["Ballina",54.1139,-9.1564,"Co. Mayo"],
+  "f28":["Westport",53.8000,-9.5167,"Co. Mayo"],
+  "f31":["Ballinrobe",53.6264,-9.2250,"Co. Mayo"],
+  "f35":["Ballyhaunis",53.7667,-8.7667,"Co. Mayo"],
+  "f42":["Roscommon",53.6333,-8.1833,"Co. Roscommon"],
+  "f45":["Castlerea",53.7667,-8.4917,"Co. Roscommon"],
+  "f52":["Boyle",53.9722,-8.3000,"Co. Roscommon"],
+  "f56":["Ballymote",54.0889,-8.5194,"Co. Sligo"],
+  "f91":["Sligo",54.2766,-8.4761,"Co. Sligo"],
+  "f92":["Letterkenny",54.9558,-7.7342,"Co. Donegal"],
+  "f93":["Lifford / Inishowen",54.8333,-7.4833,"Co. Donegal"],
+  "f94":["Donegal Town",54.6538,-8.1096,"Co. Donegal"],
+  "h12":["Cavan",53.9908,-7.3606,"Co. Cavan"],
+  "h14":["Belturbet",54.1000,-7.4500,"Co. Cavan"],
+  "h16":["Cootehill",54.0722,-7.0819,"Co. Cavan"],
+  "h18":["Monaghan",54.2492,-6.9683,"Co. Monaghan"],
+  "h23":["Clones",54.1833,-7.2333,"Co. Monaghan"],
+  "h53":["Ballinasloe",53.3275,-8.2194,"Co. Galway"],
+  "h54":["Tuam",53.5122,-8.8569,"Co. Galway"],
+  "h62":["Loughrea",53.1969,-8.5669,"Co. Galway"],
+  "h65":["Athenry",53.2986,-8.7458,"Co. Galway"],
+  "h71":["Clifden",53.4892,-10.0194,"Co. Galway"],
+  "h91":["Galway",53.2707,-9.0568,"Co. Galway"],
+  "k32":["Balbriggan",53.6108,-6.1819,"Co. Dublin"],
+  "k34":["Skerries",53.5828,-6.1083,"Co. Dublin"],
+  "k36":["Malahide",53.4508,-6.1544,"Co. Dublin"],
+  "k45":["Lusk",53.5256,-6.1669,"Co. Dublin"],
+  "k56":["Rush",53.5219,-6.0914,"Co. Dublin"],
+  "k67":["Swords",53.4597,-6.2181,"Co. Dublin"],
+  "k78":["Lucan",53.3572,-6.4486,"Co. Dublin"],
+  "n37":["Athlone",53.4239,-7.9407,"Co. Westmeath"],
+  "n39":["Longford",53.7275,-7.7931,"Co. Longford"],
+  "n41":["Carrick-on-Shannon",53.9469,-8.0900,"Co. Leitrim"],
+  "n91":["Mullingar",53.5264,-7.3389,"Co. Westmeath"],
+  "p12":["Macroom",51.9069,-8.9569,"Co. Cork"],
+  "p14":["Crookstown",51.8389,-8.8361,"Co. Cork"],
+  "p17":["Kinsale",51.7075,-8.5306,"Co. Cork"],
+  "p24":["Cobh",51.8503,-8.2944,"Co. Cork"],
+  "p25":["Midleton",51.9144,-8.1753,"Co. Cork"],
+  "p31":["Ballincollig",51.8878,-8.5858,"Co. Cork"],
+  "p36":["Youghal",51.9500,-7.8500,"Co. Cork"],
+  "p43":["Carrigaline",51.8117,-8.3986,"Co. Cork"],
+  "p47":["Dunmanway",51.7214,-9.1125,"Co. Cork"],
+  "p51":["Mallow",52.1333,-8.6333,"Co. Cork"],
+  "p56":["Charleville",52.3544,-8.6836,"Co. Cork"],
+  "p61":["Fermoy",52.1358,-8.2758,"Co. Cork"],
+  "p67":["Mitchelstown",52.2658,-8.2681,"Co. Cork"],
+  "p72":["Bandon",51.7469,-8.7425,"Co. Cork"],
+  "p75":["Bantry",51.6806,-9.4528,"Co. Cork"],
+  "p81":["Skibbereen",51.5500,-9.2667,"Co. Cork"],
+  "p85":["Clonakilty",51.6231,-8.8706,"Co. Cork"],
+  "r14":["Athy",52.9914,-6.9803,"Co. Kildare"],
+  "r21":["Bagenalstown",52.7014,-6.9597,"Co. Carlow"],
+  "r32":["Portlaoise",53.0344,-7.2997,"Co. Laois"],
+  "r35":["Tullamore",53.2739,-7.4889,"Co. Offaly"],
+  "r42":["Birr",53.0958,-7.9133,"Co. Offaly"],
+  "r45":["Edenderry",53.3436,-7.0486,"Co. Offaly"],
+  "r51":["Kildare Town",53.1561,-6.9144,"Co. Kildare"],
+  "r56":["Curragh",53.1514,-6.8350,"Co. Kildare"],
+  "r93":["Carlow",52.8408,-6.9261,"Co. Carlow"],
+  "r95":["Kilkenny",52.6541,-7.2448,"Co. Kilkenny"],
+  "t12":["Cork South",51.8850,-8.4750,"Co. Cork"],
+  "t23":["Cork North",51.9120,-8.4750,"Co. Cork"],
+  "t34":["Whitechurch",51.9750,-8.5250,"Co. Cork"],
+  "t45":["Glanmire / Little Island",51.9150,-8.3850,"Co. Cork"],
+  "t56":["Watergrasshill",52.0117,-8.3444,"Co. Cork"],
+  "v14":["Shannon",52.7139,-8.8672,"Co. Clare"],
+  "v15":["Kilrush",52.6397,-9.4833,"Co. Clare"],
+  "v23":["Cahersiveen",51.9486,-10.2236,"Co. Kerry"],
+  "v31":["Listowel",52.4464,-9.4853,"Co. Kerry"],
+  "v35":["Kilmallock",52.4000,-8.5772,"Co. Limerick"],
+  "v42":["Newcastle West",52.4492,-9.0611,"Co. Limerick"],
+  "v92":["Tralee",52.2713,-9.6999,"Co. Kerry"],
+  "v93":["Killarney",52.0599,-9.5044,"Co. Kerry"],
+  "v94":["Limerick",52.6638,-8.6267,"Co. Limerick"],
+  "v95":["Ennis",52.8436,-8.9864,"Co. Clare"],
+  "w12":["Newbridge",53.1819,-6.7967,"Co. Kildare"],
+  "w23":["Celbridge / Leixlip / Maynooth",53.3550,-6.5450,"Co. Kildare"],
+  "w34":["Monasterevin",53.1408,-7.0664,"Co. Kildare"],
+  "w91":["Naas",53.2158,-6.6669,"Co. Kildare"],
+  "x35":["Dungarvan",52.0881,-7.6253,"Co. Waterford"],
+  "x42":["Kilmacthomas",52.2056,-7.4250,"Co. Waterford"],
+  "x91":["Waterford",52.2593,-7.1101,"Co. Waterford"],
+  "y14":["Arklow",52.7931,-6.1414,"Co. Wicklow"],
+  "y21":["Enniscorthy",52.5008,-6.5578,"Co. Wexford"],
+  "y25":["Gorey",52.6747,-6.2925,"Co. Wexford"],
+  "y34":["New Ross",52.3967,-6.9367,"Co. Wexford"],
+  "y35":["Wexford / Rosslare",52.3369,-6.4633,"Co. Wexford"]
 };
 
 var CACHE = {}, BUSY = {}, MISS = {}, timer = null, pushTimer = null, isTyping = false, lastSnapshot = "", chatMessages = [], loadStatuses = {};
-try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v201") || "{}"); } catch (e) {}
+try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v202") || "{}"); } catch (e) {}
 
 function miles(a, b) {
   var dLat = (b.lat - a.lat) * 0.0174533, dLon = (b.lon - a.lon) * 0.0174533;
@@ -1069,11 +1069,11 @@ function matchEircodeInstant(tok) {
     }
     if (w.length === 7 && EIRCODE_KEYS[w.slice(0, 3)]) {
       var k7 = w.slice(0, 3), b7 = EIRCODE_KEYS[k7], full7 = (k7 + " " + w.slice(3)).toUpperCase();
-      return { name: full7 + " - " + b7[0], lat: b7[1], lon: b7[2], reg: b7[3], rawQuery: full7 };
+      return { name: b7[0], lat: b7[1], lon: b7[2], reg: b7[3], rawQuery: full7 };
     }
     if (w.length === 3 && EIRCODE_KEYS[w] && i + 1 < tok.length && tok[i + 1].length === 4) {
       var b2 = EIRCODE_KEYS[w], full2 = (w + " " + tok[i + 1]).toUpperCase();
-      return { name: full2 + " - " + b2[0], lat: b2[1], lon: b2[2], reg: b2[3], rawQuery: full2 };
+      return { name: b2[0], lat: b2[1], lon: b2[2], reg: b2[3], rawQuery: full2 };
     }
   }
   return null;
@@ -1081,7 +1081,7 @@ function matchEircodeInstant(tok) {
 
 function saveCacheAndRun(q, val) {
   CACHE[q] = val;
-  try { localStorage.setItem("ie_geo_v201", JSON.stringify(CACHE)); } catch (e) {}
+  try { localStorage.setItem("ie_geo_v202", JSON.stringify(CACHE)); } catch (e) {}
   run();
 }
 
@@ -1149,11 +1149,11 @@ function parse(text, missList, pendList) {
       if (pad.indexOf(" " + k + " ") !== -1 || pad.indexOf(" " + k + "s ") !== -1) { found = HUBS[k]; break; }
     }
     if (found) {
-      out.push({ name: found[0], lat: found[1], lon: found[2], reg: found[3], rawQuery: found[0], cnt: cnt, times: times, night: night, haz: haz });
+      out.push({ name: found[0], lat: found[1], lon: found[2], reg: found[3], rawQuery: found[4] || found[0], cnt: cnt, times: times, night: night, haz: haz });
       continue;
     }
 
-    // 2. General Eircode Routing Keys (3-char or 7-char)
+    // 2. General Eircode Routing Keys (3-char or 7-char -> displays town/area name only)
     var eirMatch = matchEircodeInstant(rem);
     if (eirMatch) {
       out.push({ name: eirMatch.name, lat: eirMatch.lat, lon: eirMatch.lon, reg: eirMatch.reg, rawQuery: eirMatch.rawQuery, cnt: cnt, times: times, night: night, haz: haz });
@@ -1303,7 +1303,7 @@ function run() {
       var mapHref = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ld.rawQuery + ", Ireland");
 
       mid.innerHTML = '<div class="card-title" style="color:' + (ld.haz ? "#fca5a5" : "#6ee7b7") + ';">' +
-                      '<a href="' + mapHref + '" target="_blank" rel="noopener" title="Open exact Eircode / location in Google Maps">' + escHtml(ld.name) + ' &#8599;</a> (' + ld.cnt + 'x)' + hazBadge + statusBadge +
+                      '<a href="' + mapHref + '" target="_blank" rel="noopener" title="Open location in Google Maps">' + escHtml(ld.name) + ' &#8599;</a> (' + ld.cnt + 'x)' + hazBadge + statusBadge +
                       '</div><div class="card-sub">' + escHtml(mTxt) + '</div>';
 
       var okBtn = document.createElement("button");
