@@ -215,7 +215,7 @@
 </head>
 <body>
 <div class="sidebar">
-  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v20.0-IE LIVE</span></div>
+  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v20.1-IE LIVE</span></div>
 
   <!-- Map 1 (Today) / Map 2 (Tomorrow) Switch -->
   <div class="day-switch">
@@ -231,11 +231,11 @@
   </div>
   <div>
     <label><span id="lbl-avail">1. Crew Fleet Availability (Today)</span><span style="color:#2dd4bf;font-size:11px;">Eircodes &bull; BT &bull; Haz/ADR</span></label>
-    <textarea id="avail" oninput="onUserEdit()" placeholder="e.g. Galway x 4&#10;Dublin Port x 2 Haz&#10;Munster&#10;Belfast 0700, 1000"></textarea>
+    <textarea id="avail" oninput="onUserEdit()" placeholder="e.g. Galway x 4&#10;Dublin Port x 2 Haz&#10;Medite, Smartply&#10;Belfast 0700, 1000"></textarea>
   </div>
   <div>
     <label><span id="lbl-loads">2. Potential Load Offers (Today)</span><span style="color:#34d399;font-size:11px;">&#10005; No Cover &bull; &#10003; Booked</span></label>
-    <textarea id="loads" oninput="onUserEdit()" placeholder="e.g. Galway, Cork Haz, BT36, X91 PX5V"></textarea>
+    <textarea id="loads" oninput="onUserEdit()" placeholder="e.g. Medite, Martins, Smartply, LPR"></textarea>
   </div>
   <div class="btns">
     <button type="button" class="btn-sub" onclick="clearLoadsOnly()">Clear Loads</button>
@@ -359,7 +359,6 @@ function updateDayUI() {
 
 function switchDay(day) {
   if (day === activeDay) return;
-  // Flush any pending edit on the current day before switching
   if (isTyping) {
     clearTimeout(pushTimer);
     isTyping = false;
@@ -591,6 +590,26 @@ function resetZoom() {
 })();
 
 var HUBS = {
+  // =========================================================================
+  // CUSTOM SITES / CUSTOMER DEPOTS (Add more lines here anytime: "name": ["Label", lat, lon, "Details"],)
+  // =========================================================================
+  "medite":             ["Medite (E91 V584)",           52.3612, -7.7425, "Medite Smartply, Clonmel (E91 V584)"],
+  "e91 v584":           ["Medite (E91 V584)",           52.3612, -7.7425, "Medite Smartply, Clonmel (E91 V584)"],
+  "e91v584":            ["Medite (E91 V584)",           52.3612, -7.7425, "Medite Smartply, Clonmel (E91 V584)"],
+
+  "martins":            ["Martins (E91 R271)",          52.3578, -7.6845, "Martins, Clonmel (E91 R271)"],
+  "e91 r271":           ["Martins (E91 R271)",          52.3578, -7.6845, "Martins, Clonmel (E91 R271)"],
+  "e91r271":            ["Martins (E91 R271)",          52.3578, -7.6845, "Martins, Clonmel (E91 R271)"],
+
+  "smartply":           ["Smartply (X91 PX75)",         52.2668, -7.0245, "SmartPly Belview, Waterford (X91 PX75)"],
+  "x91 px75":           ["Smartply (X91 PX75)",         52.2668, -7.0245, "SmartPly Belview, Waterford (X91 PX75)"],
+  "x91px75":            ["Smartply (X91 PX75)",         52.2668, -7.0245, "SmartPly Belview, Waterford (X91 PX75)"],
+
+  "lpr":                ["LPR (D11 DA03)",              53.3965, -6.3025, "LPR Finglas, Dublin 11 (D11 DA03)"],
+  "d11 da03":           ["LPR (D11 DA03)",              53.3965, -6.3025, "LPR Finglas, Dublin 11 (D11 DA03)"],
+  "d11da03":            ["LPR (D11 DA03)",              53.3965, -6.3025, "LPR Finglas, Dublin 11 (D11 DA03)"],
+  // =========================================================================
+
   "local":              ["Locals (Dublin Patch)",       53.3498, -6.2603, "Dublin / M50 / Dublin Port / Kildare / Meath"],
   "locals":             ["Locals (Dublin Patch)",       53.3498, -6.2603, "Dublin / M50 / Dublin Port / Kildare / Meath"],
   "leinster":           ["Leinster Region",             53.2500, -6.7500, "Leinster Province (M1/M4/M7/M9/M11)"],
@@ -862,7 +881,7 @@ var EIRCODE_KEYS = {
 };
 
 var CACHE = {}, BUSY = {}, MISS = {}, timer = null, pushTimer = null, isTyping = false, lastSnapshot = "", chatMessages = [], loadStatuses = {};
-try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v200") || "{}"); } catch (e) {}
+try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v201") || "{}"); } catch (e) {}
 
 function miles(a, b) {
   var dLat = (b.lat - a.lat) * 0.0174533, dLon = (b.lon - a.lon) * 0.0174533;
@@ -1062,7 +1081,7 @@ function matchEircodeInstant(tok) {
 
 function saveCacheAndRun(q, val) {
   CACHE[q] = val;
-  try { localStorage.setItem("ie_geo_v200", JSON.stringify(CACHE)); } catch (e) {}
+  try { localStorage.setItem("ie_geo_v201", JSON.stringify(CACHE)); } catch (e) {}
   run();
 }
 
@@ -1123,19 +1142,27 @@ function parse(text, missList, pendList) {
     }
     if (cnt === 1 && times.length > 1) cnt = times.length;
 
+    // 1. Built-in Irish Hubs, Custom Sites (Medite, Martins, Smartply, LPR), Ports & Counties
+    var found = null;
+    for (var hk = 0; hk < HUB_KEYS.length; hk++) {
+      var k = HUB_KEYS[hk];
+      if (pad.indexOf(" " + k + " ") !== -1 || pad.indexOf(" " + k + "s ") !== -1) { found = HUBS[k]; break; }
+    }
+    if (found) {
+      out.push({ name: found[0], lat: found[1], lon: found[2], reg: found[3], rawQuery: found[0], cnt: cnt, times: times, night: night, haz: haz });
+      continue;
+    }
+
+    // 2. General Eircode Routing Keys (3-char or 7-char)
     var eirMatch = matchEircodeInstant(rem);
     if (eirMatch) {
       out.push({ name: eirMatch.name, lat: eirMatch.lat, lon: eirMatch.lon, reg: eirMatch.reg, rawQuery: eirMatch.rawQuery, cnt: cnt, times: times, night: night, haz: haz });
       continue;
     }
 
-    var found = null;
-    for (var hk = 0; hk < HUB_KEYS.length; hk++) {
-      var k = HUB_KEYS[hk];
-      if (pad.indexOf(" " + k + " ") !== -1 || pad.indexOf(" " + k + "s ") !== -1) { found = HUBS[k]; break; }
-    }
+    // 3. Cached or Live Geocoding Lookup
     var q = rem.join(" ").trim();
-    if (!found && q && CACHE[q]) found = CACHE[q];
+    if (q && CACHE[q]) found = CACHE[q];
     if (found) {
       out.push({ name: found[0], lat: found[1], lon: found[2], reg: found[3], rawQuery: found[0], cnt: cnt, times: times, night: night, haz: haz });
     } else if (q.length >= 2 && !isNum(q)) {
