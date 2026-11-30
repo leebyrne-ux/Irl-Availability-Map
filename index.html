@@ -16,6 +16,13 @@
   .pill.busy { color: #fbbf24; border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); }
   .pill.err { color: #fca5a5; border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.15); }
 
+  /* Today / Tomorrow Day Switcher */
+  .day-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #071310; border: 1px solid #17332b; border-radius: 8px; padding: 4px; }
+  .day-btn { background: transparent; color: #8fb3a8; border: 1px solid transparent; border-radius: 6px; padding: 6px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .day-btn:hover { color: #ecfdf5; background: rgba(255,255,255,0.03); }
+  .day-btn.active-today { background: linear-gradient(180deg, #102e26 0%, #0b221c 100%); color: #34d399; border-color: rgba(52,211,153,0.45); box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+  .day-btn.active-tomorrow { background: linear-gradient(180deg, #2b210b 0%, #1f1707 100%); color: #fbbf24; border-color: rgba(245,158,11,0.55); box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+
   .sync-bar { font-size: 11px; color: #8fb3a8; background: #071310; border: 1px solid #17332b; border-radius: 7px; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stat { background: linear-gradient(180deg, #102620 0%, #081713 100%); border: 1px solid #19382f; border-radius: 8px; padding: 7px 6px; text-align: center; }
@@ -25,8 +32,8 @@
 
   label { font-size: 11.5px; font-weight: 600; color: #cbd5e1; display: flex; justify-content: space-between; margin-bottom: 4px; }
   textarea, input[type="text"] { width: 100%; background: #071310; color: #f8fafc; border: 1px solid #19382f; border-radius: 7px; padding: 7px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.4; transition: border-color 0.15s; }
-  #avail { height: 100px; resize: vertical; }
-  #loads { height: 54px; resize: vertical; border-color: rgba(16,185,129,0.4); }
+  #avail { height: 96px; resize: vertical; }
+  #loads { height: 52px; resize: vertical; border-color: rgba(16,185,129,0.4); }
   textarea:focus, input[type="text"]:focus { outline: none; border-color: #2dd4bf; }
   #loads:focus { border-color: #34d399; }
 
@@ -40,7 +47,7 @@
 
   .msg { font-size: 11px; padding: 5px 9px; border-radius: 6px; display: none; background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
   .sec { font-size: 10px; font-weight: 700; color: #6b9085; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; display: flex; justify-content: space-between; align-items: center; }
-  .list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 155px; padding-right: 2px; }
+  .list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 145px; padding-right: 2px; }
   .card { background: #0e211c; border: 1px solid #19382f; border-radius: 7px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: 0.15s; }
   .card:hover { border-color: #275447; }
   .card.ld { border-left: 3px solid #10b981; }
@@ -88,7 +95,7 @@
   .tag.nc { color: #ffffff; background: #ef4444; border-color: #ef4444; font-size: 9.5px; padding: 1px 6px; }
 
   .chat-box { background: #071310; border: 1px solid #19382f; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
-  .chat-feed { max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; padding-right: 2px; }
+  .chat-feed { max-height: 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; padding-right: 2px; }
   .chat-empty { color: #4e7368; font-size: 11px; text-align: center; padding: 10px 4px; }
   .chat-item { background: #0e211c; border: 1px solid #19382f; border-radius: 6px; padding: 5px 8px; line-height: 1.35; }
   .chat-meta { display: flex; justify-content: space-between; font-size: 10px; color: #34d399; font-weight: 700; margin-bottom: 2px; }
@@ -113,6 +120,28 @@
   }
   .map.dragging { cursor: grabbing; }
   svg { width: 100%; height: 100%; }
+
+  /* Floating Day Banner on Map */
+  .day-banner {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(11, 26, 22, 0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 9px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #34d399;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+  .day-banner.tomorrow {
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fbbf24;
+  }
 
   .legend {
     position: absolute;
@@ -186,7 +215,14 @@
 </head>
 <body>
 <div class="sidebar">
-  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v19.7-IE SPLIT</span></div>
+  <div class="header"><h1><span class="ie-badge">IE</span> All-Ireland Board</h1><span class="pill" id="status">v20.0-IE LIVE</span></div>
+
+  <!-- Map 1 (Today) / Map 2 (Tomorrow) Switch -->
+  <div class="day-switch">
+    <button type="button" class="day-btn active-today" id="btn-today" onclick="switchDay('today')">&#9679; Map 1: Today</button>
+    <button type="button" class="day-btn" id="btn-tomorrow" onclick="switchDay('tomorrow')">&#9675; Map 2: Tomorrow</button>
+  </div>
+
   <div class="sync-bar"><span id="sync-info">Connecting to crew board...</span><span id="last-time">--:--</span></div>
   <div class="stats">
     <div class="stat"><b id="s-units">0</b><span>Available</span></div>
@@ -194,11 +230,11 @@
     <div class="stat g"><b id="s-loads">0</b><span>Offers</span></div>
   </div>
   <div>
-    <label><span>1. Crew Fleet Availability</span><span style="color:#2dd4bf;font-size:11px;">Eircodes &bull; BT &bull; Haz/ADR</span></label>
+    <label><span id="lbl-avail">1. Crew Fleet Availability (Today)</span><span style="color:#2dd4bf;font-size:11px;">Eircodes &bull; BT &bull; Haz/ADR</span></label>
     <textarea id="avail" oninput="onUserEdit()" placeholder="e.g. Galway x 4&#10;Dublin Port x 2 Haz&#10;Munster&#10;Belfast 0700, 1000"></textarea>
   </div>
   <div>
-    <label><span>2. Potential Load Offers</span><span style="color:#34d399;font-size:11px;">&#10005; No Cover &bull; &#10003; Booked</span></label>
+    <label><span id="lbl-loads">2. Potential Load Offers (Today)</span><span style="color:#34d399;font-size:11px;">&#10005; No Cover &bull; &#10003; Booked</span></label>
     <textarea id="loads" oninput="onUserEdit()" placeholder="e.g. Galway, Cork Haz, BT36, X91 PX5V"></textarea>
   </div>
   <div class="btns">
@@ -216,7 +252,7 @@
 
   <div class="chat-box">
     <div class="sec">
-      <span>Crew Notes &amp; Messages</span>
+      <span id="lbl-chat">Crew Notes (Today)</span>
       <button type="button" class="link-clear" onclick="clearChat()">Clear Chat</button>
     </div>
     <div class="chat-feed" id="chat-feed">
@@ -231,6 +267,8 @@
 </div>
 
 <div class="map" id="map-wrap">
+  <div class="day-banner" id="day-banner">MAP 1 &bull; TODAY LIVE</div>
+
   <div class="legend">
     <b style="color:#ecfdf5;font-size:12px;">Map Key</b>
     <div class="row"><span class="dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span> Available Fleet</div>
@@ -280,11 +318,65 @@
 </div>
 
 <script>
-// PASTE YOUR FIREBASE REALTIME DATABASE URL BELOW (uses /ireland-board.json automatically):
+// PASTE YOUR FIREBASE REALTIME DATABASE URL BELOW:
 var DB_URL = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app";
 
 while (DB_URL.length > 0 && DB_URL.charAt(DB_URL.length - 1) === "/") {
   DB_URL = DB_URL.slice(0, -1);
+}
+
+// Active Day Board: "today" -> /ireland-board.json | "tomorrow" -> /ireland-board-tomorrow.json
+var activeDay = "today";
+try {
+  var savedDay = sessionStorage.getItem("ie_active_day");
+  if (savedDay === "tomorrow") activeDay = "tomorrow";
+} catch (e) {}
+
+function getDbPath() {
+  return activeDay === "tomorrow" ? "/ireland-board-tomorrow.json" : "/ireland-board.json";
+}
+
+function updateDayUI() {
+  var isTom = (activeDay === "tomorrow");
+  var bToday = document.getElementById("btn-today");
+  var bTom   = document.getElementById("btn-tomorrow");
+  var banner = document.getElementById("day-banner");
+
+  bToday.className = "day-btn" + (!isTom ? " active-today" : "");
+  bToday.innerHTML = (!isTom ? "&#9679; " : "&#9675; ") + "Map 1: Today";
+
+  bTom.className = "day-btn" + (isTom ? " active-tomorrow" : "");
+  bTom.innerHTML = (isTom ? "&#9679; " : "&#9675; ") + "Map 2: Tomorrow";
+
+  banner.className = "day-banner" + (isTom ? " tomorrow" : "");
+  banner.innerHTML = isTom ? "MAP 2 &bull; TOMORROW PLAN" : "MAP 1 &bull; TODAY LIVE";
+
+  var dayLabel = isTom ? "Tomorrow" : "Today";
+  document.getElementById("lbl-avail").textContent = "1. Crew Fleet Availability (" + dayLabel + ")";
+  document.getElementById("lbl-loads").textContent = "2. Potential Load Offers (" + dayLabel + ")";
+  document.getElementById("lbl-chat").textContent  = "Crew Notes (" + dayLabel + ")";
+}
+
+function switchDay(day) {
+  if (day === activeDay) return;
+  // Flush any pending edit on the current day before switching
+  if (isTyping) {
+    clearTimeout(pushTimer);
+    isTyping = false;
+    pushToCloud();
+  }
+  activeDay = day;
+  try { sessionStorage.setItem("ie_active_day", activeDay); } catch (e) {}
+  lastSnapshot = "";
+  document.getElementById("avail").value = "";
+  document.getElementById("loads").value = "";
+  loadStatuses = {};
+  chatMessages = [];
+  updateDayUI();
+  run();
+  renderChat();
+  setSyncState("LOADING...", "busy", "Loading " + (day === "tomorrow" ? "Tomorrow" : "Today") + " board...");
+  pullFromCloud();
 }
 
 try {
@@ -770,7 +862,7 @@ var EIRCODE_KEYS = {
 };
 
 var CACHE = {}, BUSY = {}, MISS = {}, timer = null, pushTimer = null, isTyping = false, lastSnapshot = "", chatMessages = [], loadStatuses = {};
-try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v197") || "{}"); } catch (e) {}
+try { CACHE = JSON.parse(localStorage.getItem("ie_geo_v200") || "{}"); } catch (e) {}
 
 function miles(a, b) {
   var dLat = (b.lat - a.lat) * 0.0174533, dLon = (b.lon - a.lon) * 0.0174533;
@@ -888,18 +980,19 @@ function pushToCloud() {
     setSyncState("LOCAL ONLY", "busy", "Add Firebase URL to sync");
     return;
   }
-  setSyncState("SAVING...", "busy", "Sending update to crew...");
+  var dayTag = activeDay === "tomorrow" ? "Tomorrow" : "Today";
+  setSyncState("SAVING...", "busy", "Saving " + dayTag + " board...");
   var aVal = document.getElementById("avail").value;
   var lVal = document.getElementById("loads").value;
   lastSnapshot = aVal + "|||" + lVal + "|||" + JSON.stringify(loadStatuses) + "|||" + JSON.stringify(chatMessages);
 
-  fetch(DB_URL + "/ireland-board.json", {
+  fetch(DB_URL + getDbPath(), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ avail: aVal, loads: lVal, statuses: loadStatuses, chat: chatMessages, updated: Date.now() })
   }).then(function(r) {
     if (!r.ok) throw new Error("HTTP " + r.status);
-    setSyncState("CREW LIVE", "", "Saved & shared with Irish crew");
+    setSyncState("CREW LIVE", "", "Saved " + dayTag + " & shared with crew");
   }).catch(function(e) {
     setSyncState("SYNC ERR", "err", "Check Firebase Rules (" + e.message + ")");
   });
@@ -911,14 +1004,18 @@ function pullFromCloud() {
     return;
   }
   if (isTyping) return;
-  fetch(DB_URL + "/ireland-board.json?t=" + Date.now())
+  var reqDay = activeDay;
+  var dayTag = reqDay === "tomorrow" ? "Tomorrow" : "Today";
+
+  fetch(DB_URL + getDbPath() + "?t=" + Date.now())
     .then(function(r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then(function(data) {
+      if (reqDay !== activeDay || isTyping) return;
       if (!data) {
-        setSyncState("CREW LIVE", "", "Connected (Ireland board empty)");
+        setSyncState("CREW LIVE", "", "Connected (" + dayTag + " board empty)");
         return;
       }
       var remoteA = data.avail || "";
@@ -934,9 +1031,9 @@ function pullFromCloud() {
         chatMessages = remoteChat;
         run();
         renderChat();
-        setSyncState("CREW LIVE", "", "Updated from crew at " + nowStamp());
+        setSyncState("CREW LIVE", "", dayTag + " updated at " + nowStamp());
       } else {
-        setSyncState("CREW LIVE", "", "Live All-Ireland sync active");
+        setSyncState("CREW LIVE", "", "Live " + dayTag + " sync active");
       }
     })
     .catch(function(e) {
@@ -965,7 +1062,7 @@ function matchEircodeInstant(tok) {
 
 function saveCacheAndRun(q, val) {
   CACHE[q] = val;
-  try { localStorage.setItem("ie_geo_v197", JSON.stringify(CACHE)); } catch (e) {}
+  try { localStorage.setItem("ie_geo_v200", JSON.stringify(CACHE)); } catch (e) {}
   run();
 }
 
@@ -1196,7 +1293,7 @@ function run() {
     })(loads[l]);
   }
 
-  // Group hubs & loads by coordinates so any location with BOTH Fleet and Load renders as a clean two-tone Split Pin
+  // Group hubs & loads by coordinates for two-tone Split Pins
   var hubByCoord = {}, loadByCoord = {}, allKeys = {};
   for (var hc = 0; hc < hubs.length; hc++) {
     var kH = locKey(hubs[hc].lat, hubs[hc].lon);
@@ -1355,26 +1452,22 @@ function run() {
         pg.setAttribute("data-oy", "0");
         pg.setAttribute("filter", "url(#pinShadow)");
 
-        // Outer subtle dual-halo
         var halo = document.createElementNS(ns, "circle");
         halo.setAttribute("cx", "0"); halo.setAttribute("cy", "0"); halo.setAttribute("r", r + 4);
         halo.setAttribute("fill", hubCol); halo.setAttribute("opacity", "0.22");
         pg.appendChild(halo);
 
-        // Left Semicircle (Available Fleet)
         var leftArc = document.createElementNS(ns, "path");
         leftArc.setAttribute("d", "M 0," + (-r) + " A " + r + "," + r + " 0 0,0 0," + r + " Z");
         leftArc.setAttribute("fill", hubCol);
         pg.appendChild(leftArc);
 
-        // Right Semicircle (Offered Load)
         var rightArc = document.createElementNS(ns, "path");
         rightArc.setAttribute("d", "M 0," + (-r) + " A " + r + "," + r + " 0 0,1 0," + r + " Z");
         rightArc.setAttribute("fill", loadCol);
         if (isNo) rightArc.setAttribute("opacity", "0.75");
         pg.appendChild(rightArc);
 
-        // Crisp Outer Border & Center Divider Line
         var ring = document.createElementNS(ns, "circle");
         ring.setAttribute("cx", "0"); ring.setAttribute("cy", "0"); ring.setAttribute("r", r);
         ring.setAttribute("fill", "none");
@@ -1389,14 +1482,12 @@ function run() {
         divLine.setAttribute("stroke-width", "1.6");
         pg.appendChild(divLine);
 
-        // Left Count (Fleet Available)
         var tLeft = document.createElementNS(ns, "text");
         tLeft.setAttribute("x", (-r * 0.48).toFixed(1)); tLeft.setAttribute("y", "0");
         tLeft.setAttribute("class", "cnt-sm");
         tLeft.textContent = totalHubCnt;
         pg.appendChild(tLeft);
 
-        // Right Count / Status (Load Offer)
         var tRight = document.createElementNS(ns, "text");
         tRight.setAttribute("x", (r * 0.48).toFixed(1)); tRight.setAttribute("y", "0");
         tRight.setAttribute("class", "cnt-sm");
@@ -1404,7 +1495,6 @@ function run() {
         tRight.textContent = isNo ? "\u2715" : (isOk ? "\u2713" : ld.cnt);
         pg.appendChild(tRight);
 
-        // Combined Pill Label showing both Fleet & Load clearly
         var loadTag = isNo ? "NO COVER" : (isOk ? "BOOKED" : (ld.haz ? ld.cnt + " HAZ" : ld.cnt + " Load"));
         var labelStr = hub.name + " (" + totalHubCnt + " Avail | " + loadTag + ")";
         var pillW = labelStr.length * 6.0 + 12;
@@ -1463,6 +1553,7 @@ function run() {
   }
 }
 
+updateDayUI();
 run();
 pullFromCloud();
 setInterval(pullFromCloud, 2500);
